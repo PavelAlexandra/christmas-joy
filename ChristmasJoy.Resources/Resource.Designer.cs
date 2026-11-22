@@ -19,7 +19,7 @@ namespace ChristmasJoy.Resources {
     // class via a tool like ResGen or Visual Studio.
     // To add or remove a member, edit your .ResX file then rerun ResGen
     // with the /str option, or rebuild your VS project.
-    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "15.0.0.0")]
+    [global::System.CodeDom.Compiler.GeneratedCodeAttribute("System.Resources.Tools.StronglyTypedResourceBuilder", "17.0.0.0")]
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     internal class Resource {
@@ -61,7 +61,7 @@ namespace ChristmasJoy.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Page Title.
+        ///   Looks up a localized string similar to Page Title 2.
         /// </summary>
         internal static string page_title {
             get {
@@ -70,7 +70,7 @@ namespace ChristmasJoy.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to user.
+        ///   Looks up a localized string similar to User 2.
         /// </summary>
         internal static string user {
             get {
@@ -79,7 +79,7 @@ namespace ChristmasJoy.Resources {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Hello.
+        ///   Looks up a localized string similar to Hello 2.
         /// </summary>
         internal static string welcomeMessage {
             get {

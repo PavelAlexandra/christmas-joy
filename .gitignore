@@ -5,6 +5,9 @@ wwwroot/
 tmp/
 out-tsc/
 
+# Angular CLI build cache
+.angular/
+
 # dependencies
 node_modules/
 

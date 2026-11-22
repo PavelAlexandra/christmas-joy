@@ -1,45 +1,32 @@
 import { Injectable } from '@angular/core';
-import { Http, Response, Headers, RequestOptions } from '@angular/http';
+import { HttpClient } from '@angular/common/http';
+import { Observable, catchError } from 'rxjs';
+
 import { ConfigService } from './config.service';
 import { BaseService } from './base.service';
-import { Observable } from 'rxjs/Rx';
 import { Comment } from '../models/Comment';
 
 @Injectable()
-export class CommentsService extends BaseService{
-    private baseUrl: string;
-    private requestOptions: RequestOptions;
-  
-    constructor(private http: Http, private configService: ConfigService) {
-      super();
-      this.baseUrl = configService.getApiURI();
-      let headers = configService.getHeaders();
-      let authToken = localStorage.getItem('auth_token');
-      if(headers && headers.get("Authorization")){
-          headers.delete("Authorization");
-      }
+export class CommentsService extends BaseService {
+  private baseUrl: string;
 
-      if(authToken){
-          headers.append('Authorization', `Bearer ${authToken}`);
-      }
-      this.requestOptions = new RequestOptions({headers: headers});
-    }
+  constructor(private http: HttpClient, private configService: ConfigService) {
+    super();
+    this.baseUrl = configService.getApiURI();
+  }
 
-    saveItem(item: Comment): Observable<any>{
-        return this.http.post(this.baseUrl + "/comments/add/", item, this.requestOptions)
-        .map(response => response.json())
-        .catch(this.handleError);
-    }
+  saveItem(item: Comment): Observable<any> {
+    return this.http.post<any>(this.baseUrl + '/comments/add/', item)
+      .pipe(catchError(err => this.handleError(err)));
+  }
 
-    getComments(userId: number, isPersonal: boolean): Observable<any>{
-        return this.http.get(this.baseUrl + "/comments/all/" + userId, this.requestOptions)
-        .map(response => response.json())
-        .catch(this.handleError);
-    }
+  getComments(userId: number, isPersonal: boolean): Observable<any> {
+    return this.http.get<any>(this.baseUrl + '/comments/all/' + userId)
+      .pipe(catchError(err => this.handleError(err)));
+  }
 
-    likeComment(userId: number, commentId: string){
-        return this.http.post(this.baseUrl + "/comments/like/" + userId, {commentId: commentId}, this.requestOptions)
-        .catch(this.handleError);
-    }
-
+  likeComment(userId: number, commentId: string): Observable<any> {
+    return this.http.post<any>(this.baseUrl + '/comments/like/' + userId, { commentId: commentId })
+      .pipe(catchError(err => this.handleError(err)));
+  }
 }

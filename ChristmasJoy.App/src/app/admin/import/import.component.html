@@ -17,7 +17,7 @@
       </div>
     </div>
     <div class="row">       
-        <div  class="col-lg-12 col-md-12" class="form-group">
+        <div class="col-lg-12 col-md-12 form-group">
              <div>
                 <label for="password">Password</label>
                 <input id="password" type="text" [(ngModel)]="password" />
@@ -26,7 +26,7 @@
                 <label for="file">Choose File</label>
                 <input type="file"
                         id="file"
-                        (change)="handleFileInput($event.target.files)">
+                        (change)="handleFileInput($any($event.target).files)">
             </div>
             <button (click)="uploadUsers()">Upload</button>
         </div>

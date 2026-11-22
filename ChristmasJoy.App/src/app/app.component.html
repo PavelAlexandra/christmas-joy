@@ -31,7 +31,7 @@
             <a [routerLink]="['/import']" *ngIf="isAdminMenuOpen">Import users</a>
           </li>
           <li *ngIf="isLoggedIn">
-            <a (click)="logout()" (click)="closeMenu()">
+            <a (click)="logout(); closeMenu()">
               <i class="fa fa-power-off"></i> Log out
             </a>
           </li>

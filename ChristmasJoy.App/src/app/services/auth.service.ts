@@ -1,63 +1,65 @@
 import { Injectable } from '@angular/core';
-import { Http, Response, Headers, RequestOptions } from '@angular/http';
+import { HttpClient } from '@angular/common/http';
+import { BehaviorSubject, catchError, map } from 'rxjs';
+import { jwtDecode } from 'jwt-decode';
+
 import { ConfigService } from './config.service';
 import { BaseService } from './base.service';
 import { LoggedInUser } from '../models/LoggedInUser';
 
-import { BehaviorSubject } from 'rxjs/Rx';
-import * as jwt_decode from 'jwt-decode';
-
 @Injectable()
 export class AuthService extends BaseService {
-  private loggedIn = false;
   private baseUrl: string = '';
   private currentUser: LoggedInUser;
 
-   // Observable navItem source
-   private _authNavStatusSource = new BehaviorSubject<boolean>(false);
-   private _authCurrentUserSource= new BehaviorSubject<LoggedInUser>(new LoggedInUser());
-   // Observable navItem stream
-   authNavStatus$ = this._authNavStatusSource.asObservable();
-   authCurrentUser$ = this._authCurrentUserSource.asObservable();
- 
-  constructor(private http: Http, private configService: ConfigService) {
+  // Observable navItem source
+  private _authNavStatusSource = new BehaviorSubject<boolean>(false);
+  private _authCurrentUserSource = new BehaviorSubject<LoggedInUser>(new LoggedInUser());
+  // Observable navItem stream
+  authNavStatus$ = this._authNavStatusSource.asObservable();
+  authCurrentUser$ = this._authCurrentUserSource.asObservable();
+
+  constructor(private http: HttpClient, private configService: ConfigService) {
     super();
-    
-    let tokenExpired = this.isTokenExpired();
+
+    const tokenExpired = this.isTokenExpired();
 
     if (!tokenExpired) {
-     this.setCurrentUser(null);
+      this.setCurrentUser(null);
     }
     this._authNavStatusSource.next(!tokenExpired);
     this._authCurrentUserSource.next(this.currentUser);
     this.baseUrl = configService.getApiURI();
   }
 
-  setCurrentUser(token: string){
-    if(token === undefined || token == null) token = this.getToken();
-    if(token === "undefined" || token == null) this.currentUser = null;
-    
-      const decoded = jwt_decode(token);
-      if(decoded){
-        this.currentUser = new LoggedInUser();
-        this.currentUser.IsAdmin = decoded.role === "Admin";
-        this.currentUser.Email = decoded.sub;
-        this.currentUser.Id = +decoded.id;
-      }else{
-        this.currentUser = null;
-      }
+  setCurrentUser(token: string) {
+    if (token === undefined || token == null) token = this.getToken();
+    if (token === 'undefined' || token == null) {
+      this.currentUser = null;
+      return;
+    }
+
+    const decoded = jwtDecode<any>(token);
+    if (decoded) {
+      this.currentUser = new LoggedInUser();
+      this.currentUser.IsAdmin = decoded.role === 'Admin';
+      this.currentUser.Email = decoded.sub;
+      this.currentUser.Id = +decoded.id;
+    } else {
+      this.currentUser = null;
+    }
   }
 
   getTokenExpirationDate(token: string): Date {
-    if(token === undefined || token == null) token = this.getToken();
-    if(token === "undefined" || token == null) return null;
-     const decoded = jwt_decode(token);
+    if (token === undefined || token == null) token = this.getToken();
+    if (token === 'undefined' || token == null) return null;
+    const decoded = jwtDecode<any>(token);
 
-      if (decoded.exp === undefined) return null;
+    if (decoded.exp === undefined) return null;
 
-      const date = new Date(0); 
-      date.setUTCSeconds(decoded.exp);
-      return date;
+    const date = new Date(0);
+    date.setUTCSeconds(decoded.exp);
+    return date;
   }
 
   getToken(): string {
@@ -69,23 +71,19 @@ export class AuthService extends BaseService {
   }
 
   isTokenExpired(token?: string): boolean {
-    if(token === undefined || token == null) token = this.getToken();
-    if(token === "undefined" || token == null) return true;
+    if (token === undefined || token == null) token = this.getToken();
+    if (token === 'undefined' || token == null) return true;
 
     const date = this.getTokenExpirationDate(token);
-    if(date === undefined || date == null) return false;
+    if (date === undefined || date == null) return false;
     return !(date.valueOf() > new Date().valueOf());
   }
 
-  login(email, password) {
-    let options = new RequestOptions({ headers: this.configService.getHeaders() });
-
+  login(email: string, password: string) {
     return this.http
-      .post(this.baseUrl + '/authorize', 
-            JSON.stringify({ 'Email': email, 'Password': password }),
-            options)
-      .map(res => res.json())
-      .map(res => {
+      .post<any>(this.baseUrl + '/authorize', { Email: email, Password: password })
+      .pipe(
+        map(res => {
           this.setToken(res.access_token);
           this.setCurrentUser(res.access_token);
 
@@ -93,8 +91,9 @@ export class AuthService extends BaseService {
           this._authCurrentUserSource.next(this.currentUser);
 
           return true;
-      })
-      .catch(this.handleError);
+        }),
+        catchError(err => this.handleError(err))
+      );
   }
 
   logout() {
@@ -107,8 +106,8 @@ export class AuthService extends BaseService {
   }
 
   isLoggedIn() {
-    let isLoggedIn = !this.isTokenExpired();
+    const isLoggedIn = !this.isTokenExpired();
     this._authNavStatusSource.next(isLoggedIn);
     return isLoggedIn;
-  }  
+  }
 }

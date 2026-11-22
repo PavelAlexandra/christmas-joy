@@ -8,6 +8,7 @@ import { UserStatus } from  '../models/UserStatus';
 import { UsersService } from '../services/users.service';
 
 @Component({
+  standalone: false,
   selector: 'feedback-panel',
   templateUrl: './feedback.component.html',
   styleUrls: ['./feedback.component.css']

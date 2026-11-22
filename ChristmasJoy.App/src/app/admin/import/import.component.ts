@@ -2,6 +2,7 @@ import { Component } from "@angular/core";
 import { UsersService } from "../../services/users.service";
 
 @Component({
+    standalone: false,
     selector: 'import-dashboard',
     templateUrl: './import.component.html',
     styleUrls: ['./import.component.css']

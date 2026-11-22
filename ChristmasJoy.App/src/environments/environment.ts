@@ -5,6 +5,6 @@
 
 export const environment = {
   production: false,
-  baseUrl: "http://localhost:52929/api",
+  baseUrl: "http://localhost:52930/api",
   baseHref: "http://localhost:4200/"
 };

@@ -1,14 +1,11 @@
-import { ModuleWithProviders }  from '@angular/core';
+import { ModuleWithProviders } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
 
 import { AuthGuardService as AuthGuard } from './services/auth.guard';
-import { AppComponent } from './app.component';
 import { LoginComponent } from './login/login.component';
 import { AdminComponent } from './admin/admin.component';
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { ProfileComponent } from './profile/profile.component';
-import { AuthService } from './services/auth.service';
-import { ConfigService } from './services/config.service';
 import { ImportComponent } from './admin/import/import.component';
 
 const appRoutes: Routes = [
@@ -41,4 +38,8 @@ const appRoutes: Routes = [
     { path: '**', redirectTo: '' }
   ];
 
-export const routing: ModuleWithProviders = RouterModule.forRoot(appRoutes);
+export const routing: ModuleWithProviders<RouterModule> = RouterModule.forRoot(appRoutes, {
+  // together with NoReuseStrategy: clicking the current link reloads the page component
+  onSameUrlNavigation: 'reload',
+  scrollPositionRestoration: 'top'
+});

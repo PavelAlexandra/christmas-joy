@@ -7,6 +7,7 @@ import { UserStatus } from '../models/UserStatus';
 import { UsersService } from '../services/users.service';
 
 @Component({
+  standalone: false,
   selector: 'dashboard',
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.css']

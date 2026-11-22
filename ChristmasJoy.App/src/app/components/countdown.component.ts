@@ -5,8 +5,9 @@ import { Component,
          ElementRef,
          ChangeDetectorRef,
          ChangeDetectionStrategy } from '@angular/core';
-import { Observable, Subscription } from 'rxjs'; 
+import { Observable, Subscription, interval, map } from 'rxjs';
 @Component({
+    standalone: false,
     selector: 'count-down',
     template: `
     <span *ngIf="message"><b>{{message.daysLeft}}</b>d <b>{{message.hoursLeft}}</b>h <b>{{message.minLeft}}</b>m <b>{{message.secLeft}}</b>s </span>
@@ -42,10 +43,10 @@ export class CountdownComponent implements OnInit, OnDestroy{
 
     ngOnInit() {
         this.date = new Date(this.dateString);
-        this.$counter = Observable.interval(1000).map((x) => {
+        this.$counter = interval(1000).pipe(map((x) => {
             this.diff = Math.floor((this.date.getTime() - new Date().getTime()) / 1000);
             return x;
-        });
+        }));
 
         this.subscription = this.$counter.subscribe((x) =>
         { 

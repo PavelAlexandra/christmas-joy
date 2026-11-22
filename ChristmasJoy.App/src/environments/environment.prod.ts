@@ -1,5 +1,5 @@
 export const environment = {
   production: true,
-  baseUrl: "https://trend-christmas.azurewebsites.net/api",
-  baseHref: "https://trend-christmas.azurewebsites.net/"
+  baseUrl: "http://localhost:52930/api",
+  baseHref: "http://localhost:52930/"
 };

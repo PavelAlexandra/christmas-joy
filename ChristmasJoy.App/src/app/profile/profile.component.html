@@ -77,7 +77,7 @@
                     <span><i class="fa fa-gift fa-2x"></i> Wishlist</span>
                 </div>
                 <div class="panel-body">
-                    <div class="row" *ngIf="userData.wishList.length == 0;" style="margin-left:2px;">
+                    <div class="row" *ngIf="userData.wishList.length == 0" style="margin-left:2px;">
                         No wishlist items added. :(
                     </div>
                     <div class="row" *ngFor="let item of userData.wishList; let i = index;">
@@ -104,7 +104,7 @@
                             </a>
                         </div>
                         <div class="col-lg-1 col-md-1 col-sm-1 col-xs-1">
-                            <a class="cmd-link"*ngIf="canEdit()" (click)="deletewishlist(item, i)"
+                            <a class="cmd-link" *ngIf="canEdit()" (click)="deletewishlist(item, i)"
                             [ngClass]="{'not-active': isSavingWishList}">
                                 <i class="fa fa-trash fa-red"></i>
                             </a>

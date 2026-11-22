@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { Router, ActivatedRoute, ParamMap, NavigationEnd } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 import { UsersService } from '../services/users.service';
 import { LoggedInUser } from '../models/LoggedInUser';
@@ -12,6 +12,7 @@ import { StatusPoints } from '../models/StatusPoints';
 import { UserStatus } from '../models/UserStatus';
 
 @Component({
+  standalone: false,
   selector: 'profile',
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.css']
@@ -35,19 +36,6 @@ export class ProfileComponent implements OnInit, OnDestroy {
     private wishlistSrv: WishlistService,
     private route: ActivatedRoute,
     private router: Router) {
-      this.router.routeReuseStrategy.shouldReuseRoute = function(){
-        return false;
-     }
-
-     this.router.events.subscribe((evt) => {
-        if (evt instanceof NavigationEnd) {
-           // trick the Router into believing it's last link wasn't previously loaded
-           this.router.navigated = false;
-           // if you need to scroll back to top, here is the right place
-           window.scrollTo(0, 0);
-        }
-    });
-
       let id;
       this.userData = null;
       this.route.params.subscribe(params=>{

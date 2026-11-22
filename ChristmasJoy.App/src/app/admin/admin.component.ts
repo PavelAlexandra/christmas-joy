@@ -4,6 +4,7 @@ import { User } from '../models/User';
 import { UsersService } from '../services/users.service';
 
 @Component({
+  standalone: false,
   selector: 'admin-dashboard',
   templateUrl: './admin.component.html',
   styleUrls: ['./admin.component.css']
