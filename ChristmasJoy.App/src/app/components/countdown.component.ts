@@ -1,60 +1,52 @@
-import { Component, 
-         OnInit, 
-         OnDestroy, 
-         Input, 
-         ElementRef,
-         ChangeDetectorRef,
-         ChangeDetectionStrategy } from '@angular/core';
-import { Observable, Subscription, interval, map } from 'rxjs';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Subscription, interval, startWith } from 'rxjs';
+
+interface TimeLeft { days: number; hours: number; minutes: number; seconds: number; }
+
 @Component({
-    standalone: false,
-    selector: 'count-down',
-    template: `
-    <span *ngIf="message"><b>{{message.daysLeft}}</b>d <b>{{message.hoursLeft}}</b>h <b>{{message.minLeft}}</b>m <b>{{message.secLeft}}</b>s </span>
-    `
-  })
-export class CountdownComponent implements OnInit, OnDestroy{
-    @Input() dateString: string;
-    private date: Date;
-    private diff: number;
-    private $counter: Observable<number>;
-    private subscription: Subscription;
-    public message: any;
-    
-    constructor() {
+  standalone: false,
+  selector: 'count-down',
+  template: `
+    @if (left) {
+      <span class="countdown" role="timer" [attr.aria-label]="label">
+        <b>{{ left.days }}</b>d <b>{{ pad(left.hours) }}</b>h <b>{{ pad(left.minutes) }}</b>m <b>{{ pad(left.seconds) }}</b>s
+      </span>
     }
-    dhms(t) {
-        var days, hours, minutes, seconds;
-        days = Math.floor(t / 86400);
-        t -= days * 86400;
-        hours = Math.floor(t / 3600) % 24;
-        t -= hours * 3600;
-        minutes = Math.floor(t / 60) % 60;
-        t -= minutes * 60;
-        seconds = t % 60;
+  `,
+  styles: [`
+    .countdown { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    b { font-weight: 700; }
+  `]
+})
+export class CountdownComponent implements OnInit, OnDestroy {
+  @Input() date: Date | string;
+  left: TimeLeft | null = null;
+  private subscription: Subscription;
 
-        return {
-            daysLeft: days,
-            hoursLeft: hours,
-            minLeft : minutes,
-            secLeft: seconds
-        }
-    }
+  get label(): string {
+    return this.left
+      ? `${this.left.days} days ${this.left.hours} hours ${this.left.minutes} minutes left`
+      : '';
+  }
 
-    ngOnInit() {
-        this.date = new Date(this.dateString);
-        this.$counter = interval(1000).pipe(map((x) => {
-            this.diff = Math.floor((this.date.getTime() - new Date().getTime()) / 1000);
-            return x;
-        }));
+  ngOnInit() {
+    const target = new Date(this.date).getTime();
+    this.subscription = interval(1000).pipe(startWith(0)).subscribe(() => {
+      const diff = Math.max(0, Math.floor((target - Date.now()) / 1000));
+      this.left = {
+        days: Math.floor(diff / 86400),
+        hours: Math.floor(diff / 3600) % 24,
+        minutes: Math.floor(diff / 60) % 60,
+        seconds: diff % 60
+      };
+    });
+  }
 
-        this.subscription = this.$counter.subscribe((x) =>
-        { 
-            this.message = this.dhms(this.diff);
-        });
-    }
+  pad(n: number): string {
+    return n < 10 ? '0' + n : String(n);
+  }
 
-    ngOnDestroy(): void {
-        this.subscription.unsubscribe();
-    }
+  ngOnDestroy(): void {
+    this.subscription?.unsubscribe();
+  }
 }

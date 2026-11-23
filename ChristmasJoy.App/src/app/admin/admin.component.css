@@ -1,24 +1,13 @@
-.green{
-    color:green;
-}
+.page-alert { margin-bottom: 18px; }
 
-.red{
-    color:red;
-}
+.card-header .btn { margin-left: 4px; }
 
-.cmd-btn{
-    margin-right:2px;
-}
-.text-wrap{
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis; 
-}
-@media (max-width: 768px) { /* use the max to specify at each container level */
-    .specifictd {    
-        width:120px;  /* adjust to desired wrapping */
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-}
+.data-table tr.is-editing { background: var(--white); }
+.cell-strong { font-weight: 600; }
+.cell-actions { white-space: nowrap; text-align: right; }
+.cell-actions .btn + .btn { margin-left: 6px; }
+
+.input-sm { padding: 7px 10px; min-width: 150px; font-size: 14px; }
+
+.yes { color: var(--green-700); font-weight: 600; white-space: nowrap; }
+.no { color: var(--ink-400); white-space: nowrap; }

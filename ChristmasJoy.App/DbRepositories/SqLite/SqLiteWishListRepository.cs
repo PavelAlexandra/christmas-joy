@@ -26,14 +26,15 @@ namespace ChristmasJoy.App.DbRepositories.SqLite
       dbContextFactory = contextFactory;
     }
 
-    public async Task<string> AddWishItemAsync(WishListItemViewModel item)
+    public async Task<int> AddWishItemAsync(WishListItemViewModel item)
     {
       var dbWishList = _mapper.Map<WishListItem>(item);
       using(var db = dbContextFactory.CreateDbContext(_appConfig))
       {
         db.WishListItems.Add(dbWishList);
-        var id = await db.SaveChangesAsync();
-        return id.ToString();
+        await db.SaveChangesAsync();
+        // EF fills in the generated key on save; SaveChangesAsync itself returns the row count
+        return dbWishList.Id;
       }
     }
 

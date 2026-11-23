@@ -1,55 +1,86 @@
-<div class="box">
-<div class="row-header">
-<nav class="navbar" role="navigation">
-    <div class="container">
-      <div class="navbar-header" [ngClass]="{'navbar-large-header': !isLoggedIn}">
-        <button type="button" class="navbar-toggle collapsed" *ngIf="isLoggedIn">
-          <a class="cmd-link" (click)="toggleMenu($event)" (touchstart)="toggleMenu($event)"><i class="fa fa-bars fa-2x"></i></a>
-        </button>
-        <div [ngClass]="{'center-block': !isLoggedIn}">
-        <a class="navbar-brand" [routerLink]="['/dashboard']">
-          <img class="brand-img" [ngClass]="{'large-brand-img': !isLoggedIn}" src="assets/images/logo.png">
-        </a>
-      </div>
-      </div>
-      <!-- Collect the nav links, forms, and other content for toggling -->
-      <div class="collapse navbar-collapse" [ngClass]="{'in': isMenuOpen}" id="top-navbar-1">
-        <ul class="nav navbar-nav navbar-right">
-          <li class="active" *ngIf="isLoggedIn">
-            <a [routerLink]="['/dashboard']" (click)="closeMenu()"><i class="fa fa-home"></i> Home</a>
-          </li>
-          <li *ngIf="isLoggedIn && !isAdmin">
-            <a [routerLink]="['/profile', userId]" (click)="closeMenu()"><i class="fa fa-user"></i> Profile</a>
+@if (isLoggedIn) {
+  <div class="shell" [class.menu-open]="layout.menuOpen()">
+    <aside class="sidebar" id="app-sidebar" aria-label="Main navigation">
+      <a class="brand" routerLink="/" aria-label="Secret Santa Trend home">
+        <img src="assets/images/logo.png" alt="Secret Santa Trend">
+      </a>
 
-          </li>
-          <li *ngIf="isAdmin && isLoggedIn" [ngClass]="{'dropdown-menu in': isAdminMenuOpen}"
-            (click)="toggleAdminMenu($event)" (touchstart)="toggleAdminMenu($event)">
-            <a [routerLink]="['/admin']" (click)="closeAdminMenu()">
-              <i class="fa fa-gears"></i> Admin
-            </a>   
-            <a [routerLink]="['/admin']" *ngIf="isAdminMenuOpen">Manage users</a>
-            <a [routerLink]="['/import']" *ngIf="isAdminMenuOpen">Import users</a>
-          </li>
-          <li *ngIf="isLoggedIn">
-            <a (click)="logout(); closeMenu()">
-              <i class="fa fa-power-off"></i> Log out
-            </a>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </nav>
-  <div class="slider-container hidden-xs hidden-sm" *ngIf="isLoggedIn">
-      <div class="slider">
-          <div class="flexslider">
-            <img src="assets/images/banner.jpg">
+      <nav class="nav">
+        <a class="nav-item" routerLink="/" routerLinkActive="is-active"
+           [routerLinkActiveOptions]="{ exact: true }">
+          <i class="fa fa-home" aria-hidden="true"></i><span>Home</span>
+        </a>
+        <a class="nav-item" routerLink="/people" routerLinkActive="is-active">
+          <i class="fa fa-users" aria-hidden="true"></i><span>People</span>
+        </a>
+        @if (!isAdmin) {
+          <a class="nav-item" [routerLink]="['/profile', userId]" fragment="feedback">
+            <i class="fa fa-comment" aria-hidden="true"></i><span>Feedback</span>
+          </a>
+          <a class="nav-item" [routerLink]="['/profile', userId]" [class.is-active]="isProfileActive()">
+            <i class="fa fa-user" aria-hidden="true"></i><span>My Profile</span>
+          </a>
+        }
+        @if (isAdmin) {
+          <button type="button" class="nav-item nav-toggle" (click)="toggleAdminMenu()"
+                  [attr.aria-expanded]="isAdminMenuOpen" aria-controls="admin-submenu">
+            <i class="fa fa-cog" aria-hidden="true"></i><span>Admin</span>
+            <i class="fa fa-angle-down caret" [class.is-open]="isAdminMenuOpen" aria-hidden="true"></i>
+          </button>
+          <div class="subnav" id="admin-submenu" [hidden]="!isAdminMenuOpen">
+            <a class="subnav-item" routerLink="/admin" routerLinkActive="is-active">Manage users</a>
+            <a class="subnav-item" routerLink="/import" routerLinkActive="is-active">Import users</a>
           </div>
+        }
+      </nav>
+
+      <div class="sidebar-art" aria-hidden="true">
+        <svg class="lights" viewBox="0 0 244 70" preserveAspectRatio="none">
+          <path d="M-4 18 Q 60 62 122 34 T 248 30" fill="none" stroke="#3b4a63" stroke-width="1.5"/>
+          <g class="bulbs">
+            <circle cx="14" cy="27" r="4" fill="#f4cd6c"/>
+            <circle cx="40" cy="39" r="4" fill="#e85d5d"/>
+            <circle cx="66" cy="45" r="4" fill="#7fd3a8"/>
+            <circle cx="92" cy="43" r="4" fill="#f4cd6c"/>
+            <circle cx="118" cy="35" r="4" fill="#e85d5d"/>
+            <circle cx="144" cy="28" r="4" fill="#7fd3a8"/>
+            <circle cx="170" cy="25" r="4" fill="#f4cd6c"/>
+            <circle cx="196" cy="27" r="4" fill="#e85d5d"/>
+            <circle cx="222" cy="30" r="4" fill="#7fd3a8"/>
+          </g>
+        </svg>
+        <div class="santa-frame">
+          <img src="assets/images/avatars/santa.jpg" alt="">
+        </div>
+        <svg class="pines" viewBox="0 0 244 60" preserveAspectRatio="xMidYMax slice">
+          <path d="M0 60 V44 Q60 30 122 40 T244 36 V60 Z" fill="#e8eef6"/>
+          <path d="M20 46 l10 -26 l10 26 z M180 42 l12 -32 l12 32 z M206 44 l8 -20 l8 20 z" fill="#1f4a3f"/>
+        </svg>
+        <p class="tagline">Spread the joy! <i class="fa fa-heart"></i></p>
       </div>
-  </div>
-</div>
-  <div class="content-container row-content">
-      <div >
-          <router-outlet></router-outlet>
+    </aside>
+
+    <div class="backdrop" (click)="layout.closeMenu()" aria-hidden="true"></div>
+
+    <main class="main" id="main">
+      <router-outlet></router-outlet>
+      <div class="main-footer" aria-hidden="true">
+        <svg viewBox="0 0 1200 120" preserveAspectRatio="xMidYMax slice">
+          <path d="M0 120 V70 Q200 40 420 70 T860 62 T1200 58 V120 Z" fill="#ffffff" opacity=".7"/>
+          <path d="M0 120 V92 Q260 70 560 92 T1200 86 V120 Z" fill="#ffffff"/>
+          <g fill="#2b5e4c">
+            <path d="M30 96 l14 -40 l14 40 z"/><path d="M62 98 l10 -28 l10 28 z"/><path d="M84 96 l8 -22 l8 22 z"/>
+            <path d="M1090 92 l16 -48 l16 48 z"/><path d="M1124 94 l12 -34 l12 34 z"/><path d="M1150 90 l9 -26 l9 26 z"/>
+          </g>
+          <g fill="#e8b54a">
+            <path d="M380 60 l3 7 l7 1 l-5 5 l1 7 l-6 -4 l-6 4 l1 -7 l-5 -5 l7 -1 z"/>
+            <path d="M600 40 l2 5 l5 1 l-4 3 l1 5 l-4 -3 l-4 3 l1 -5 l-4 -3 l5 -1 z"/>
+            <path d="M760 70 l3 7 l7 1 l-5 5 l1 7 l-6 -4 l-6 4 l1 -7 l-5 -5 l7 -1 z"/>
+          </g>
+        </svg>
       </div>
+    </main>
   </div>
-</div>
+} @else {
+  <router-outlet></router-outlet>
+}

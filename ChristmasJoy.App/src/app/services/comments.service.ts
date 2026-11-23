@@ -26,7 +26,7 @@ export class CommentsService extends BaseService {
   }
 
   likeComment(userId: number, commentId: string): Observable<any> {
-    return this.http.post<any>(this.baseUrl + '/comments/like/' + userId, { commentId: commentId })
+    return this.http.post<any>(this.baseUrl + '/comments/like/' + userId, { commentId: Number(commentId) })
       .pipe(catchError(err => this.handleError(err)));
   }
 }

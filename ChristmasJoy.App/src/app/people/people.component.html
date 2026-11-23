@@ -1,0 +1,49 @@
+<app-hero>
+  <h1 class="hero-title hero-title--sm">Your <em>TrendVille</em> colleagues</h1>
+  <p class="hero-meta">Pick someone and leave a kind word — it helps them climb from Grinch to Magus.</p>
+</app-hero>
+
+<div class="page">
+  <div class="toolbar">
+    <div class="filter-search">
+      <i class="fa fa-search" aria-hidden="true"></i>
+      <input class="input" type="search" [(ngModel)]="query" (ngModelChange)="onQueryChange()"
+             placeholder="Filter by name" aria-label="Filter colleagues by name">
+    </div>
+    <div class="segmented" role="group" aria-label="Show">
+      <button type="button" [class.is-active]="filter === 'all'" [attr.aria-pressed]="filter === 'all'" (click)="setFilter('all')">Everyone</button>
+      <button type="button" [class.is-active]="filter === 'good'" [attr.aria-pressed]="filter === 'good'" (click)="setFilter('good')">Good list</button>
+      <button type="button" [class.is-active]="filter === 'naughty'" [attr.aria-pressed]="filter === 'naughty'" (click)="setFilter('naughty')">Naughty list</button>
+    </div>
+  </div>
+
+  @if (errorMessage) {
+    <div class="alert alert-error" role="alert"><i class="fa fa-exclamation-circle" aria-hidden="true"></i> {{ errorMessage }}</div>
+  }
+
+  @if (isLoading) {
+    <div class="loading"><span class="spinner" aria-label="Loading"></span></div>
+  } @else {
+    <p class="result-count" aria-live="polite">{{ filtered.length }} {{ filtered.length === 1 ? 'colleague' : 'colleagues' }}</p>
+    @if (filtered.length) {
+      <ul class="people-grid">
+        @for (person of filtered; track person.id) {
+          <li class="person-card" [class.person-card--naughty]="person.christmasStatus === 'grinch'">
+            <img class="person-avatar" [src]="avatar(person.christmasStatus)" alt="">
+            <h2 class="person-card-name">{{ person.userName }}</h2>
+            <span class="status-badge" [class.status-badge--grinch]="person.christmasStatus === 'grinch'">{{ person.christmasStatus }}</span>
+            <span class="stat"><i class="fa fa-comment" aria-hidden="true"></i> {{ person.noOfComments }}
+              {{ person.noOfComments === 1 ? 'message' : 'messages' }}</span>
+            <a class="btn btn-sm" [class.btn-green]="person.id !== currentUserId" [class.btn-outline]="person.id === currentUserId"
+               [routerLink]="['/profile', person.id]" [fragment]="person.id === currentUserId ? undefined : 'feedback'">
+              @if (person.id === currentUserId) { View my profile } @else {
+                <i class="fa fa-pencil" aria-hidden="true"></i> Leave feedback }
+            </a>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="empty card"><i class="fa fa-search" aria-hidden="true"></i> No colleagues match "{{ query }}".</p>
+    }
+  }
+</div>

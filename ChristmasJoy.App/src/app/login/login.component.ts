@@ -17,8 +17,7 @@ export class LoginComponent implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private authService: AuthService) { 
-       console.log('this is login component');
+    private authService: AuthService) {
        this.errorMessage = "";
      }
 

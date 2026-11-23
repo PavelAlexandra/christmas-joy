@@ -34,8 +34,9 @@ namespace ChristmasJoy.App.DbRepositories.SqLite
       {
         var dbItem = _mapper.Map<Comment>(item);
         db.Comments.Add(dbItem);
-        var id = await db.SaveChangesAsync();
-        return id.ToString();
+        await db.SaveChangesAsync();
+        // EF fills in the generated key on save; SaveChangesAsync itself returns the row count
+        return dbItem.Id.ToString();
       } 
     }
 

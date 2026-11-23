@@ -1,0 +1,28 @@
+.import-card { max-width: 640px; }
+
+.import-form { display: flex; flex-direction: column; gap: 18px; }
+
+.field-label { font-size: 13px; font-weight: 600; color: var(--ink-700); }
+
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 30px 20px;
+  border: 2px dashed var(--cream-300);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  color: var(--ink-500);
+  font-size: 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.dropzone:hover, .dropzone.is-dragging { border-color: var(--gold-500); background: var(--gold-100); }
+.dropzone:focus-within { border-color: var(--gold-500); box-shadow: var(--focus-ring); }
+.dropzone.has-file { border-style: solid; border-color: var(--green-600); }
+.dropzone .fa { font-size: 34px; color: var(--navy-700); margin-bottom: 6px; }
+.dropzone strong { color: var(--ink-900); font-size: 15px; overflow-wrap: anywhere; }
+
+.import-actions { display: flex; justify-content: flex-end; }

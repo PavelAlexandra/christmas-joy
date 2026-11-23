@@ -1,83 +1,241 @@
-<div class="counter">
-    <div class="row count-down" *ngIf="!isPassedChristmas()">
-        <div class="center-block">
-            <count-down [dateString]='christmasDate'></count-down> until <span class="fa-red bold">Christmas</span>!!
-        </div>
+<app-hero size="tall">
+  <h1 class="hero-title">Merry Christmas,<br><em>TrendVille!</em></h1>
+  <p class="hero-subtitle">A little kindness makes the season brighter.</p>
+  @if (!isPassed(christmasDate)) {
+    <div class="countdowns">
+      @if (!isPassed(secretSantaDate)) {
+        <span class="countdown-pill"><i class="fa fa-gift" aria-hidden="true"></i> Secret Santa in <count-down [date]="secretSantaDate"></count-down></span>
+      }
+      <span class="countdown-pill"><i class="fa fa-star" aria-hidden="true"></i> Christmas in <count-down [date]="christmasDate"></count-down></span>
     </div>
-    <div class="row count-down" *ngIf="!isPassedSecretSanta()">
-        <div class="center-block">
-            <count-down [dateString]='secretSantaDate'></count-down> until <span class="fa-red bold">Secret Santa</span>!!
-        </div>
+  }
+  <a heroAction class="btn btn-gold btn-hero" routerLink="/people">
+    <i class="fa fa-pencil" aria-hidden="true"></i> Leave feedback
+  </a>
+</app-hero>
+
+<div class="page">
+  @if (errorMessage) {
+    <div class="alert alert-error page-alert" role="alert">
+      <i class="fa fa-exclamation-circle" aria-hidden="true"></i> {{ errorMessage }}
     </div>
-    <div class="row count-down" *ngIf="isPassedChristmas()">
-        <div class="center-block">
-            <span class="fa-red bold">Merry Christmas, TrendVille!</span>
+  }
+
+  <div class="grid-2">
+    <!-- Good list -->
+    <section class="card" aria-labelledby="good-title">
+      <div class="card-header card-header--green">
+        <i class="fa fa-gift" aria-hidden="true"></i>
+        <h2 id="good-title">Good List</h2>
+        <span class="chip"><i class="fa fa-users" aria-hidden="true"></i>
+          {{ goodUsers.length }} {{ goodUsers.length === 1 ? 'person' : 'people' }}</span>
+      </div>
+      <div class="card-body card-body--flush">
+        @if (isLoading) {
+          <div class="loading"><span class="spinner" aria-label="Loading"></span></div>
+        } @else if (goodUsers.length) {
+          <ng-container *ngTemplateOutlet="peopleTable; context: { $implicit: goodUsers }"></ng-container>
+        } @else {
+          <p class="empty"><i class="fa fa-snowflake-o" aria-hidden="true"></i>
+            No one on the good list yet. Leave some kind words to help a colleague get there!</p>
+        }
+      </div>
+    </section>
+
+    <!-- Naughty list -->
+    <section class="card" aria-labelledby="naughty-title">
+      <div class="card-header card-header--red">
+        <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+        <h2 id="naughty-title">Naughty List</h2>
+        <span class="chip"><i class="fa fa-users" aria-hidden="true"></i>
+          {{ naughtyUsers.length }} {{ naughtyUsers.length === 1 ? 'person' : 'people' }}</span>
+      </div>
+      <div class="card-body card-body--flush">
+        @if (isLoading) {
+          <div class="loading"><span class="spinner" aria-label="Loading"></span></div>
+        } @else if (naughtyUsers.length) {
+          <ng-container *ngTemplateOutlet="peopleTable; context: { $implicit: naughtyUsers }"></ng-container>
+        } @else {
+          <p class="empty"><i class="fa fa-smile-o" aria-hidden="true"></i>
+            Congratulations! Everyone is on the good list!</p>
+        }
+      </div>
+    </section>
+
+    @if (!isAdmin) {
+      <!-- Secret Santa buddy -->
+      <section class="card" aria-labelledby="santa-title">
+        <div class="card-header card-header--green">
+          <i class="fa fa-user-secret" aria-hidden="true"></i>
+          <h2 id="santa-title">Your Secret Santa Buddy</h2>
+          @if (buddy) {
+            <a class="header-link" [routerLink]="['/profile', buddy.userInfo.id]">
+              View profile <i class="fa fa-arrow-right" aria-hidden="true"></i>
+            </a>
+          }
         </div>
-    </div>
+        <div class="card-body santa-body">
+          @if (santaError) {
+            <div class="alert alert-error" role="alert"><i class="fa fa-exclamation-circle" aria-hidden="true"></i> {{ santaError }}</div>
+          }
+          @if (santaLoading) {
+            <div class="loading"><span class="spinner" aria-label="Loading"></span></div>
+          } @else if (buddy) {
+            <div class="buddy">
+              <div class="buddy-portrait">
+                <img [src]="portrait(buddy.status.christmasStatus)" alt="">
+              </div>
+              <div class="buddy-info">
+                <h3 class="buddy-name">
+                  <span class="buddy-status">{{ buddy.status.christmasStatus | uppercase }}</span>
+                  {{ buddy.userInfo.userName }}
+                </h3>
+                <p class="buddy-age">Age: {{ buddy.userInfo.age }} years old</p>
+
+                <div class="buddy-row">
+                  <img class="buddy-icon" [src]="avatar(buddy.status.christmasStatus)" alt="">
+                  <div class="buddy-progress">
+                    @if (buddyNext) {
+                      <div class="buddy-progress-label">
+                        <span>Progress to <b>{{ buddyNext.Status | uppercase }}</b></span>
+                        <b>{{ buddyNext.Percentage }}%</b>
+                      </div>
+                      <div class="progress" role="progressbar" [attr.aria-valuenow]="buddyNext.Percentage"
+                           aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'Progress to ' + buddyNext.Status">
+                        <div class="progress-bar" [style.width.%]="buddyNext.Percentage"></div>
+                      </div>
+                    } @else if (isTopStatus(buddy.status.christmasStatus)) {
+                      <div class="buddy-progress-label"><span>Top status reached — a true <b>{{ buddy.status.christmasStatus | uppercase }}</b>!</span></div>
+                    }
+                  </div>
+                </div>
+
+                <a class="buddy-row buddy-wishlist" [routerLink]="['/profile', buddy.userInfo.id]" fragment="wishlist">
+                  <i class="fa fa-star" aria-hidden="true"></i>
+                  <span><b>Wishlist</b><br>
+                    {{ buddy.wishList.length }} {{ buddy.wishList.length === 1 ? 'item' : 'items' }}</span>
+                </a>
+              </div>
+            </div>
+          } @else if (!hasBuddy) {
+            <div class="empty buddy-empty">
+              <i class="fa fa-user-secret" aria-hidden="true"></i>
+              <p>You haven't drawn your Secret Santa buddy yet.</p>
+              <button type="button" class="btn btn-green" (click)="drawBuddy()" [disabled]="drawingBuddy">
+                @if (drawingBuddy) { <span class="spinner spinner-sm"></span> } @else { <i class="fa fa-gift" aria-hidden="true"></i> }
+                Make me a Santa Helper!
+              </button>
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- Recent feedback -->
+      <section class="card" aria-labelledby="feedback-title">
+        <div class="card-header card-header--navy">
+          <i class="fa fa-comments" aria-hidden="true"></i>
+          <h2 id="feedback-title">Recent Feedback</h2>
+          <a class="header-link header-link--gold" [routerLink]="['/profile', currentUser.Id]" fragment="feedback">
+            View all <i class="fa fa-arrow-right" aria-hidden="true"></i>
+          </a>
+        </div>
+        <div class="card-body card-body--flush">
+          @if (feedbackError) {
+            <div class="alert alert-error card-alert" role="alert"><i class="fa fa-exclamation-circle" aria-hidden="true"></i> {{ feedbackError }}</div>
+          }
+          @if (feedbackLoading) {
+            <div class="loading"><span class="spinner" aria-label="Loading"></span></div>
+          } @else if (recentFeedback.length) {
+            <ul class="feedback-list">
+              @for (comment of recentFeedback; track comment.id) {
+                <li class="feedback-item">
+                  <img class="avatar avatar-lg" [src]="authorAvatar(comment)" alt="">
+                  <div class="feedback-text">
+                    <strong>{{ authorName(comment) }}</strong>
+                    @if (comment.isPrivate) { <span class="private-tag"><i class="fa fa-lock" aria-hidden="true"></i> Private</span> }
+                    <q>{{ comment.content }}</q>
+                  </div>
+                  <span class="feedback-time">{{ comment.commentDate | amTimeAgo }}</span>
+                  <span class="stat" [attr.aria-label]="comment.likes.length + ' likes'">
+                    <i class="fa fa-thumbs-up" aria-hidden="true"></i> {{ comment.likes.length }}
+                  </span>
+                </li>
+              }
+            </ul>
+          } @else if (!feedbackError) {
+            <p class="empty"><i class="fa fa-comments-o" aria-hidden="true"></i>
+              Santa's Helpers are working on your messages :)</p>
+          }
+        </div>
+      </section>
+    } @else {
+      <!-- Admin tools -->
+      <section class="card" aria-labelledby="admin-title">
+        <div class="card-header card-header--navy">
+          <i class="fa fa-cog" aria-hidden="true"></i>
+          <h2 id="admin-title">Admin Tools</h2>
+        </div>
+        <div class="card-body admin-tools">
+          <a class="tool" routerLink="/admin">
+            <i class="fa fa-users" aria-hidden="true"></i>
+            <span><b>Manage users</b><br>Add colleagues and edit their details</span>
+            <i class="fa fa-angle-right" aria-hidden="true"></i>
+          </a>
+          <a class="tool" routerLink="/import">
+            <i class="fa fa-upload" aria-hidden="true"></i>
+            <span><b>Import users</b><br>Upload a CSV of colleagues</span>
+            <i class="fa fa-angle-right" aria-hidden="true"></i>
+          </a>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="stats-title">
+        <div class="card-header card-header--green">
+          <i class="fa fa-bar-chart" aria-hidden="true"></i>
+          <h2 id="stats-title">Community Spirit</h2>
+        </div>
+        <div class="card-body stats">
+          <div class="stat-tile"><b>{{ goodUsers.length + naughtyUsers.length }}</b><span>Colleagues</span></div>
+          <div class="stat-tile"><b>{{ goodUsers.length }}</b><span>On the good list</span></div>
+          <div class="stat-tile"><b>{{ totalComments }}</b><span>Messages received</span></div>
+        </div>
+      </section>
+    }
+  </div>
 </div>
 
-<div class="container">
-    <div class="row">
-        <div class="col-lg-12 col-md-12" *ngIf="errorMessage">
-            <div class="alert alert-danger">
-                <strong>Error!</strong> {{errorMessage}}
-            </div>
-        </div>
-    </div>
-    <div class="col-xs-12">
-        <img *ngIf="isLoading" src="data:image/gif;base64,R0lGODlhEAAQAPIAAP///wAAAMLCwkJCQgAAAGJiYoKCgpKSkiH/C05FVFNDQVBFMi4wAwEAAAAh/hpDcmVhdGVkIHdpdGggYWpheGxvYWQuaW5mbwAh+QQJCgAAACwAAAAAEAAQAAADMwi63P4wyklrE2MIOggZnAdOmGYJRbExwroUmcG2LmDEwnHQLVsYOd2mBzkYDAdKa+dIAAAh+QQJCgAAACwAAAAAEAAQAAADNAi63P5OjCEgG4QMu7DmikRxQlFUYDEZIGBMRVsaqHwctXXf7WEYB4Ag1xjihkMZsiUkKhIAIfkECQoAAAAsAAAAABAAEAAAAzYIujIjK8pByJDMlFYvBoVjHA70GU7xSUJhmKtwHPAKzLO9HMaoKwJZ7Rf8AYPDDzKpZBqfvwQAIfkECQoAAAAsAAAAABAAEAAAAzMIumIlK8oyhpHsnFZfhYumCYUhDAQxRIdhHBGqRoKw0R8DYlJd8z0fMDgsGo/IpHI5TAAAIfkECQoAAAAsAAAAABAAEAAAAzIIunInK0rnZBTwGPNMgQwmdsNgXGJUlIWEuR5oWUIpz8pAEAMe6TwfwyYsGo/IpFKSAAAh+QQJCgAAACwAAAAAEAAQAAADMwi6IMKQORfjdOe82p4wGccc4CEuQradylesojEMBgsUc2G7sDX3lQGBMLAJibufbSlKAAAh+QQJCgAAACwAAAAAEAAQAAADMgi63P7wCRHZnFVdmgHu2nFwlWCI3WGc3TSWhUFGxTAUkGCbtgENBMJAEJsxgMLWzpEAACH5BAkKAAAALAAAAAAQABAAAAMyCLrc/jDKSatlQtScKdceCAjDII7HcQ4EMTCpyrCuUBjCYRgHVtqlAiB1YhiCnlsRkAAAOwAAAAAAAAAAAA==" />
-    </div>
-    <div class="row" *ngIf="naughtyUsers && goodUsers" style="margin-top: 10px;">
-            <div class="list-panel col-lg-5 col-lg-offset-1 col-md-5 col-md-offset-1 col-sm-6 col-xs-12">
-                <div class="panel panel-default" *ngIf="goodUsers">
-                    <div class="panel-heading panel-users">
-                        <span>Good List</span><br>
-                    </div>
-                    <div class="panel-body">
-                        <div class="col-xs-12" *ngIf="!naughtyUsers || naughtyUsers.length !=0">
-                            <span style="font-weight: bold;">Help everyone get on the good list :)</span>
-                        </div>
-                        <div class="row item" *ngFor="let user of goodUsers">
-                            <div class="col-lg-3 col-md-3 col-sm-3 col-xs-3">
-                                <img class="small-status-img" [src]="getStatusImg(user)" >
-                            </div>
-                            <div class="col-lg-6 col-md-6 col-sm-6 col-xs-6 stats">
-                                <a [routerLink]="['/profile', user.id]">
-                                    <b>{{user.christmasStatus | uppercase}}</b> {{user.userName}}
-                                </a>
-                            </div>
-                            <div class="col-lg-3 col-md-3 col-sm-3 col-xs-3 stats">
-                                    <i class="fa fa-comments"></i> {{user.noOfComments}}
-                            </div>
-                        </div>
-                        
-                    </div>
-                </div>
-            </div>
-            <div class="list-panel col-lg-5 col-md-5 col-sm-6 col-xs-12">
-                <div class="panel panel-default" *ngIf="naughtyUsers">
-                    <div class="panel-heading">
-                        <span>Naughty List</span><br>
-                    </div>
-                    <div class="panel-body">
-                            <div class="row item" *ngFor="let user of naughtyUsers">
-                                <div class="col-lg-3 col-md-3 col-sm-3 col-xs-3">
-                                    <img class="small-status-img" [src]="getStatusImg(user)" >
-                                </div>
-                                <div class="col-lg-6 col-md-6 col-sm-6 col-xs-6 stats">
-                                    <a [routerLink]="['/profile', user.id]">
-                                        <b>{{user.christmasStatus | uppercase}}</b> {{user.userName}}
-                                    </a>
-                                </div>
-                                <div class="col-lg-3 col-md-3 col-sm-3 col-xs-3 stats">
-                                        <i class="fa fa-comments"></i> {{user.noOfComments}}
-                                </div>
-                            </div>
-                            <div class="col-xs-12" *ngIf="!naughtyUsers || naughtyUsers.length ==0">
-                                <span style="font-weight: bold;">Congratulations! Everyone is on the good list!</span>
-                            </div>
-                        </div>
-                </div>
-            </div>
-    </div>
-</div>
+<ng-template #peopleTable let-users>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">#</th>
+          <th scope="col">Colleague</th>
+          <th scope="col" class="hide-sm">Status</th>
+          <th scope="col">Comments</th>
+          <th scope="col" class="hide-sm"><span class="visually-hidden">Open</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (user of users; track user.id; let i = $index) {
+          <tr class="is-link" (click)="openProfile(user)">
+            <td class="cell-num">{{ i + 1 }}</td>
+            <td>
+              <a class="person" [routerLink]="['/profile', user.id]" (click)="$event.stopPropagation()">
+                <img class="avatar" [src]="avatar(user.christmasStatus)" alt="">
+                <span class="person-name">{{ user.userName }}</span>
+              </a>
+            </td>
+            <td class="hide-sm">
+              <span class="status-badge" [class.status-badge--grinch]="user.christmasStatus === 'grinch'">{{ user.christmasStatus }}</span>
+            </td>
+            <td>
+              <span class="stat"><i class="fa fa-comment" aria-hidden="true"></i> {{ user.noOfComments }}</span>
+            </td>
+            <td class="cell-action hide-sm"><i class="fa fa-angle-right fa-lg" aria-hidden="true"></i></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</ng-template>

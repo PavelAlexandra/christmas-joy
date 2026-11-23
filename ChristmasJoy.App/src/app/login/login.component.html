@@ -1,32 +1,58 @@
-<div class="container">
-    <div class="col-md-12">
-        <div class="col-md-3 col-md-offset-4">
-            <h3>Login</h3>
+<div class="login-page">
+  <div class="login-snow" aria-hidden="true"></div>
+
+  <main class="login-content">
+    <img class="login-logo" src="assets/images/logo.png" alt="Secret Santa Trend">
+
+    <section class="login-card" aria-labelledby="login-title">
+      <h1 id="login-title">Welcome back!</h1>
+      <p class="login-intro">Sign in to spread some Christmas joy around TrendVille.</p>
+
+      @if (errorMessage) {
+        <div class="alert alert-error" role="alert">
+          <i class="fa fa-exclamation-circle" aria-hidden="true"></i> {{ errorMessage }}
         </div>
-    </div>
-    <div class="col-lg-12 col-md-12" *ngIf="errorMessage">
-        <div class="alert alert-danger">
-            <strong>Error!</strong> {{errorMessage}}
+      }
+
+      <form name="form" (ngSubmit)="f.form.valid && login()" #f="ngForm" novalidate>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" class="input" name="email" autocomplete="username"
+                 [(ngModel)]="model.email" #email="ngModel" required
+                 [class.is-invalid]="f.submitted && !email.valid"
+                 [attr.aria-invalid]="f.submitted && !email.valid">
+          @if (f.submitted && !email.valid) {
+            <span class="field-error">Email is required</span>
+          }
         </div>
-    </div>
-    <div class="col-md-12">
-        <div class="col-md-4 col-md-offset-4">   
-            <form name="form" (ngSubmit)="f.form.valid && login()" #f="ngForm" novalidate>
-                <div class="form-group" [ngClass]="{ 'has-error': f.submitted && !email.valid }">
-                    <label for="email">Email</label>
-                    <input type="text" class="form-control" name="email" [(ngModel)]="model.email" #email="ngModel" required />
-                    <div *ngIf="f.submitted && !email.valid" class="help-block">Email is required</div>
-                </div>
-                <div class="form-group" [ngClass]="{ 'has-error': f.submitted && !password.valid }">
-                    <label for="password">Password</label>
-                    <input type="password" class="form-control" name="password" [(ngModel)]="model.password" #password="ngModel" required />
-                    <div *ngIf="f.submitted && !password.valid" class="help-block">Password is required</div>
-                </div>
-                <div class="form-group">
-                    <button [disabled]="loading" class="btn btn-primary">Login</button>
-                    <img *ngIf="loading" src="data:image/gif;base64,R0lGODlhEAAQAPIAAP///wAAAMLCwkJCQgAAAGJiYoKCgpKSkiH/C05FVFNDQVBFMi4wAwEAAAAh/hpDcmVhdGVkIHdpdGggYWpheGxvYWQuaW5mbwAh+QQJCgAAACwAAAAAEAAQAAADMwi63P4wyklrE2MIOggZnAdOmGYJRbExwroUmcG2LmDEwnHQLVsYOd2mBzkYDAdKa+dIAAAh+QQJCgAAACwAAAAAEAAQAAADNAi63P5OjCEgG4QMu7DmikRxQlFUYDEZIGBMRVsaqHwctXXf7WEYB4Ag1xjihkMZsiUkKhIAIfkECQoAAAAsAAAAABAAEAAAAzYIujIjK8pByJDMlFYvBoVjHA70GU7xSUJhmKtwHPAKzLO9HMaoKwJZ7Rf8AYPDDzKpZBqfvwQAIfkECQoAAAAsAAAAABAAEAAAAzMIumIlK8oyhpHsnFZfhYumCYUhDAQxRIdhHBGqRoKw0R8DYlJd8z0fMDgsGo/IpHI5TAAAIfkECQoAAAAsAAAAABAAEAAAAzIIunInK0rnZBTwGPNMgQwmdsNgXGJUlIWEuR5oWUIpz8pAEAMe6TwfwyYsGo/IpFKSAAAh+QQJCgAAACwAAAAAEAAQAAADMwi6IMKQORfjdOe82p4wGccc4CEuQradylesojEMBgsUc2G7sDX3lQGBMLAJibufbSlKAAAh+QQJCgAAACwAAAAAEAAQAAADMgi63P7wCRHZnFVdmgHu2nFwlWCI3WGc3TSWhUFGxTAUkGCbtgENBMJAEJsxgMLWzpEAACH5BAkKAAAALAAAAAAQABAAAAMyCLrc/jDKSatlQtScKdceCAjDII7HcQ4EMTCpyrCuUBjCYRgHVtqlAiB1YhiCnlsRkAAAOwAAAAAAAAAAAA==" />
-                </div>
-            </form>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" class="input" name="password" autocomplete="current-password"
+                 [(ngModel)]="model.password" #password="ngModel" required
+                 [class.is-invalid]="f.submitted && !password.valid"
+                 [attr.aria-invalid]="f.submitted && !password.valid">
+          @if (f.submitted && !password.valid) {
+            <span class="field-error">Password is required</span>
+          }
         </div>
-    </div>
+
+        <button type="submit" class="btn btn-gold login-btn" [disabled]="loading">
+          @if (loading) { <span class="spinner spinner-sm"></span> Signing in… } @else { Sign in <i class="fa fa-arrow-right" aria-hidden="true"></i> }
+        </button>
+      </form>
+    </section>
+
+    <p class="login-tagline">A little kindness makes the season brighter.</p>
+  </main>
+
+  <svg class="login-ground" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0 200 V120 Q200 80 420 112 T860 100 T1200 92 V200 Z" fill="#bccbe0" opacity=".35"/>
+    <g fill="#24493f">
+      <path d="M60 150 l22 -64 l22 64 z"/><path d="M110 156 l16 -46 l16 46 z"/><path d="M150 150 l12 -34 l12 34 z"/>
+      <path d="M1010 146 l24 -70 l24 70 z"/><path d="M1064 152 l16 -46 l16 46 z"/><path d="M1104 148 l12 -36 l12 36 z"/>
+    </g>
+    <path d="M0 200 V150 Q260 120 600 146 T1200 140 V200 Z" fill="#f4f7fb"/>
+    <path d="M0 200 V176 Q300 160 640 174 T1200 170 V200 Z" fill="#ffffff"/>
+  </svg>
 </div>

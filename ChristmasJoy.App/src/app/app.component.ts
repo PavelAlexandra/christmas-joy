@@ -1,11 +1,9 @@
-import { Component, 
-         OnInit, 
-         OnDestroy, 
-         ChangeDetectorRef,
-         ChangeDetectionStrategy } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
+import { Subscription, filter } from 'rxjs';
+
 import { AuthService } from './services/auth.service';
-import { Subscription } from 'rxjs';
+import { LayoutService } from './services/layout.service';
 
 @Component({
   standalone: false,
@@ -14,63 +12,54 @@ import { Subscription } from 'rxjs';
   styleUrls: ['./app.component.css']
 })
 export class AppComponent implements OnInit, OnDestroy {
-  isLoggedIn: boolean = false;
+  isLoggedIn = false;
+  isAdmin = false;
   userId: number;
-  subscription: Subscription;
-  userSubscription: Subscription;
-  isAdmin: boolean = false;
-  isMenuOpen: boolean = false;
-  isAdminMenuOpen: boolean = false;
+  isAdminMenuOpen = false;
+
+  private subscriptions = new Subscription();
 
   constructor(private authService: AuthService,
-    private router: Router) { }
+              private router: Router,
+              public layout: LayoutService) { }
 
   ngOnInit() {
-    this.subscription = this.authService.authNavStatus$.subscribe(status => this.isLoggedIn = status);
-    this.userSubscription = this.authService.authCurrentUser$
-                                            .subscribe(user=> {
-                                              if(user){
-                                                this.isAdmin = user.IsAdmin;
-                                                this.userId = user.Id;
-                                              }
-                                            });
-    
+    this.subscriptions.add(
+      this.authService.authNavStatus$.subscribe(status => this.isLoggedIn = status));
+
+    this.subscriptions.add(
+      this.authService.authCurrentUser$.subscribe(user => {
+        if (user) {
+          this.isAdmin = user.IsAdmin;
+          this.userId = user.Id;
+        }
+      }));
+
+    this.subscriptions.add(
+      this.router.events
+        .pipe(filter(e => e instanceof NavigationEnd))
+        .subscribe(() => {
+          this.layout.closeMenu();
+          if (this.router.url.startsWith('/admin') || this.router.url.startsWith('/import')) {
+            this.isAdminMenuOpen = true;
+          }
+        }));
   }
 
-  toggleMenu($event){
-    if($event.handled === false) return
-    $event.stopPropagation();
-    $event.preventDefault();
-    this.isMenuOpen = !this.isMenuOpen;
-    $event.handled = true;
-  }
-  closeMenu(){
-    this.isMenuOpen = false;
-    this.isAdminMenuOpen = false;
+  @HostListener('document:keydown.escape')
+  onEscape() {
+    this.layout.closeMenu();
   }
 
-  toggleAdminMenu($event){
-    if($event.handled === false) return
-    $event.stopPropagation();
-    $event.preventDefault();
+  toggleAdminMenu() {
     this.isAdminMenuOpen = !this.isAdminMenuOpen;
-    $event.handled = true;
-  }
-  closeAdminMenu(){
-    this.isAdminMenuOpen = false;
   }
 
-  ngOnDestroy(){
-    this.subscription.unsubscribe();
-    this.userSubscription.unsubscribe();
+  isProfileActive(): boolean {
+    return this.router.url.split(/[?#]/)[0] === `/profile/${this.userId}`;
   }
 
-  logout(){
-    this.authService.logout();
-    this.router.navigate(['/login']);
-  }
-
-  goToProfile(){
-    this.router.navigate(['/profile', this.userId]);
+  ngOnDestroy() {
+    this.subscriptions.unsubscribe();
   }
 }

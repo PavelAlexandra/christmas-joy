@@ -6,6 +6,7 @@ import { CommentsService } from '../services/comments.service';
 import { Subscription } from 'rxjs';
 import { UserStatus } from  '../models/UserStatus';
 import { UsersService } from '../services/users.service';
+import { NEUTRAL_AVATAR, statusAvatar } from '../models/status-image';
 
 @Component({
   standalone: false,
@@ -104,7 +105,11 @@ export class FeedbackComponent implements OnInit, OnDestroy {
    }
 
    getUserStatus(comment: Comment) {
-     return '/assets/images/' + this.usersStatusMap[comment.fromUserId].christmasStatus + '.jpg';
+     return statusAvatar(comment.isAnonymous ? NEUTRAL_AVATAR : this.usersStatusMap[comment.fromUserId]?.christmasStatus);
+   }
+
+   authorName(comment: Comment) {
+     return this.usersStatusMap[comment.fromUserId]?.userName || 'A colleague';
    }
 
    ngOnDestroy() {

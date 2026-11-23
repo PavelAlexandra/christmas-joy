@@ -1,34 +1,49 @@
-<div class="container">
-    <div class="row">
-      <div class="col-md-3">
-        <h3>Upload Users</h3>
-      </div>
+<app-hero>
+  <h1 class="hero-title hero-title--sm">Import <em>users</em></h1>
+  <p class="hero-meta">Upload a CSV file of colleagues. Everyone imported gets the password you set below.</p>
+</app-hero>
+
+<div class="page">
+  <section class="card import-card" aria-labelledby="import-title">
+    <div class="card-header card-header--green">
+      <i class="fa fa-upload" aria-hidden="true"></i>
+      <h2 id="import-title">Upload users</h2>
     </div>
-    <div class="row">
-      <div class="col-lg-12 col-md-12" *ngIf="errorMessage">
-          <div class="alert alert-danger">
-              <strong>Error!</strong> {{errorMessage}}
-          </div>
+    <form class="card-body import-form" (ngSubmit)="uploadUsers()">
+      @if (errorMessage) {
+        <div class="alert alert-error" role="alert"><i class="fa fa-exclamation-circle" aria-hidden="true"></i> {{ errorMessage }}</div>
+      }
+      @if (alertMessage) {
+        <div class="alert alert-success" role="status"><i class="fa fa-check-circle" aria-hidden="true"></i> {{ alertMessage }}</div>
+      }
+
+      <div class="field">
+        <label for="password">Password for imported users</label>
+        <input id="password" name="password" class="input" type="text" [(ngModel)]="password" autocomplete="off">
       </div>
-      <div class="col-lg-12 col-md-12" *ngIf="alertMessage">
-          <div class="alert alert-info">
-              <strong>Info</strong> {{alertMessage}}
-          </div>
+
+      <div class="field">
+        <span class="field-label" id="file-label">CSV file</span>
+        <label class="dropzone" [class.is-dragging]="isDragging" [class.has-file]="fileToUpload"
+               (dragover)="$event.preventDefault(); isDragging = true" (dragleave)="isDragging = false" (drop)="onDrop($event)">
+          <input type="file" id="file" accept=".csv,text/csv" class="visually-hidden" aria-labelledby="file-label"
+                 (change)="handleFileInput($any($event.target).files)">
+          <i class="fa" [class.fa-file-text-o]="fileToUpload" [class.fa-cloud-upload]="!fileToUpload" aria-hidden="true"></i>
+          @if (fileToUpload) {
+            <strong>{{ fileToUpload.name }}</strong>
+            <span>Click to choose a different file</span>
+          } @else {
+            <strong>Drop a CSV file here</strong>
+            <span>or click to browse</span>
+          }
+        </label>
       </div>
-    </div>
-    <div class="row">       
-        <div class="col-lg-12 col-md-12 form-group">
-             <div>
-                <label for="password">Password</label>
-                <input id="password" type="text" [(ngModel)]="password" />
-            </div>
-            <div>
-                <label for="file">Choose File</label>
-                <input type="file"
-                        id="file"
-                        (change)="handleFileInput($any($event.target).files)">
-            </div>
-            <button (click)="uploadUsers()">Upload</button>
-        </div>
-    </div>
+
+      <div class="import-actions">
+        <button type="submit" class="btn btn-gold" [disabled]="!canUpload()">
+          @if (isUploading) { <span class="spinner spinner-sm"></span> Uploading… } @else { <i class="fa fa-upload" aria-hidden="true"></i> Upload }
+        </button>
+      </div>
+    </form>
+  </section>
 </div>

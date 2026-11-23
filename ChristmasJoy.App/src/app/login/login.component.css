@@ -1,46 +1,83 @@
-body {
-    background: #eee !important;
-  }
-  
-  .wrapper {
-    margin-top: 80px;
-    margin-bottom: 80px;
-  }
-  
-  .form-signin {
-    max-width: 380px;
-    padding: 15px 35px 45px;
-    margin: 0 auto;
-    background-color: #fff;
-    border: 1px solid rgba(0, 0, 0, 0.1);
-  }
-  .form-signin .form-signin-heading,
-  .form-signin .checkbox {
-    margin-bottom: 30px;
-  }
-  .form-signin .checkbox {
-    font-weight: normal;
-  }
-  .form-signin .form-control {
-    position: relative;
-    font-size: 16px;
-    height: auto;
-    padding: 10px;
-    -webkit-box-sizing: border-box;
-    -moz-box-sizing: border-box;
-    box-sizing: border-box;
-  }
-  .form-signin .form-control:focus {
-    z-index: 2;
-  }
-  .form-signin input[type="text"] {
-    margin-bottom: -1px;
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-  }
-  .form-signin input[type="password"] {
-    margin-bottom: 20px;
-    border-top-left-radius: 0;
-    border-top-right-radius: 0;
-  }
-  
+.login-page {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  background:
+    radial-gradient(1.5px 1.5px at 8% 20%, #fff, transparent),
+    radial-gradient(1px 1px at 22% 8%, rgba(255,255,255,.8), transparent),
+    radial-gradient(2px 2px at 33% 40%, rgba(255,255,255,.9), transparent),
+    radial-gradient(1px 1px at 68% 14%, rgba(255,255,255,.7), transparent),
+    radial-gradient(1.5px 1.5px at 78% 32%, #fff, transparent),
+    radial-gradient(2px 2px at 90% 10%, #fff, transparent),
+    radial-gradient(ellipse at 50% 110%, #2a4a85 0%, transparent 60%),
+    linear-gradient(180deg, var(--navy-950) 0%, var(--navy-900) 55%, #1d3768 100%);
+}
+
+.login-snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, rgba(255,255,255,.8), transparent),
+    radial-gradient(1.5px 1.5px at 120px 90px, rgba(255,255,255,.7), transparent),
+    radial-gradient(2.5px 2.5px at 200px 160px, rgba(255,255,255,.6), transparent),
+    radial-gradient(1.5px 1.5px at 60px 200px, rgba(255,255,255,.7), transparent);
+  background-size: 240px 240px;
+  animation: snowfall 18s linear infinite;
+}
+
+@keyframes snowfall {
+  from { background-position: 0 0; }
+  to { background-position: 60px 240px; }
+}
+
+.login-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 420px;
+  padding: clamp(32px, 7vh, 72px) 20px 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.login-logo { width: min(260px, 70%); margin-bottom: 28px; filter: drop-shadow(0 4px 16px rgba(0, 0, 0, .35)); }
+
+.login-card {
+  width: 100%;
+  padding: 32px 30px 30px;
+  border-radius: var(--radius-lg);
+  background: var(--cream-50);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .35);
+  border-top: 5px solid var(--gold-500);
+}
+
+.login-card h1 { font-size: 30px; color: var(--navy-900); }
+.login-intro { margin: 6px 0 22px; color: var(--ink-500); }
+
+.login-card form { display: flex; flex-direction: column; gap: 16px; }
+.login-card .alert { margin-bottom: 16px; }
+
+.login-btn { width: 100%; margin-top: 6px; padding: 13px 20px; font-size: 16px; }
+
+.login-tagline {
+  margin: 22px 0 0;
+  color: #d7dfec;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 17px;
+  text-align: center;
+}
+
+.login-ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 200px;
+  z-index: 1;
+}

@@ -7,6 +7,7 @@ import { AdminComponent } from './admin/admin.component';
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { ProfileComponent } from './profile/profile.component';
 import { ImportComponent } from './admin/import/import.component';
+import { PeopleComponent } from './people/people.component';
 
 const appRoutes: Routes = [
     { path: '', 
@@ -14,6 +15,11 @@ const appRoutes: Routes = [
       canActivate: [AuthGuard] 
     },
     { path: 'login', component: LoginComponent },
+    {
+      path: 'people',
+      component: PeopleComponent,
+      canActivate: [AuthGuard]
+    },
     {
       path: 'profile/:id',
       component: ProfileComponent,

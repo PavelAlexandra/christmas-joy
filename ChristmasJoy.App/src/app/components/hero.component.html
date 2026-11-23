@@ -1,0 +1,149 @@
+<header class="hero" [class.hero--tall]="size === 'tall'">
+  <div class="hero-snow" aria-hidden="true"></div>
+
+  <svg class="hero-scene" viewBox="0 0 900 300" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+    <defs>
+      <symbol id="hero-pine" viewBox="0 0 40 80">
+        <polygon points="20,0 34,28 6,28" fill="#24493f"/>
+        <polygon points="20,16 38,50 2,50" fill="#24493f"/>
+        <polygon points="20,36 40,74 0,74" fill="#24493f"/>
+        <polygon points="20,0 27,14 20,11 13,14" fill="#eef4fa"/>
+        <polygon points="20,18 29,35 20,31 11,35" fill="#eef4fa"/>
+        <polygon points="20,38 30,57 20,53 10,57" fill="#eef4fa"/>
+        <rect x="17" y="74" width="6" height="6" fill="#3b2a20"/>
+      </symbol>
+      <symbol id="hero-house" viewBox="0 0 120 100">
+        <rect x="12" y="44" width="96" height="56" fill="#8c3b2c"/>
+        <rect x="84" y="12" width="11" height="26" fill="#6b2f25"/>
+        <rect x="82" y="9" width="15" height="5" rx="2" fill="#f4f7fb"/>
+        <polygon points="0,50 60,8 120,50" fill="#5a2a22"/>
+        <path d="M-3 51 L60 5 L123 51 L113 54 L60 17 L7 54 Z" fill="#f4f7fb"/>
+        <g filter="url(#hero-glow)">
+          <rect x="24" y="60" width="17" height="15" rx="1" fill="#ffcf6b"/>
+          <rect x="79" y="60" width="17" height="15" rx="1" fill="#ffcf6b"/>
+        </g>
+        <rect x="51" y="68" width="18" height="32" rx="2" fill="#4a2018"/>
+        <circle cx="60" cy="62" r="5" fill="none" stroke="#2f6b45" stroke-width="2.5"/>
+      </symbol>
+      <filter id="hero-glow" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="3" result="blur"/>
+        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+
+    <!-- distant forest -->
+    <use href="#hero-pine" x="430" y="168" width="26" height="52" opacity=".55"/>
+    <use href="#hero-pine" x="610" y="160" width="24" height="48" opacity=".55"/>
+    <use href="#hero-pine" x="720" y="150" width="28" height="56" opacity=".55"/>
+    <use href="#hero-pine" x="860" y="146" width="26" height="52" opacity=".55"/>
+
+    <!-- village -->
+    <use href="#hero-house" x="420" y="170" width="96" height="80"/>
+    <use href="#hero-house" x="560" y="150" width="120" height="100"/>
+    <use href="#hero-house" x="700" y="160" width="108" height="90"/>
+    <use href="#hero-house" x="810" y="176" width="86" height="72"/>
+
+    <!-- big christmas tree -->
+    <g>
+      <polygon points="360,74 404,138 316,138" fill="#1d5a3c"/>
+      <polygon points="360,108 418,186 302,186" fill="#1d5a3c"/>
+      <polygon points="360,146 432,244 288,244" fill="#1d5a3c"/>
+      <path d="M332 132 Q360 146 392 128 M318 180 Q360 198 406 176 M302 236 Q360 256 420 232"
+            fill="none" stroke="#f4cd6c" stroke-width="2" opacity=".85"/>
+      <rect x="352" y="244" width="16" height="12" fill="#3b2a20"/>
+      <g class="tree-lights">
+        <circle cx="344" cy="134" r="3.2" fill="#e85d5d"/>
+        <circle cx="378" cy="133" r="3.2" fill="#7fd3a8"/>
+        <circle cx="330" cy="182" r="3.2" fill="#f4cd6c"/>
+        <circle cx="364" cy="190" r="3.2" fill="#e85d5d"/>
+        <circle cx="396" cy="180" r="3.2" fill="#7fd3a8"/>
+        <circle cx="314" cy="236" r="3.2" fill="#7fd3a8"/>
+        <circle cx="350" cy="246" r="3.2" fill="#f4cd6c"/>
+        <circle cx="388" cy="243" r="3.2" fill="#e85d5d"/>
+        <circle cx="414" cy="234" r="3.2" fill="#f4cd6c"/>
+      </g>
+      <path class="tree-star" filter="url(#hero-glow)"
+            d="M360 52 l5.5 11.5 l12.5 1.6 l-9.2 8.6 l2.4 12.4 l-11.2 -6.1 l-11.2 6.1 l2.4 -12.4 l-9.2 -8.6 l12.5 -1.6 z"
+            fill="#f4cd6c"/>
+    </g>
+
+    <!-- foreground pines -->
+    <use href="#hero-pine" x="232" y="150" width="46" height="92"/>
+    <use href="#hero-pine" x="270" y="186" width="30" height="60"/>
+    <use href="#hero-pine" x="520" y="196" width="28" height="56"/>
+    <use href="#hero-pine" x="680" y="192" width="30" height="60"/>
+
+  </svg>
+
+  <svg class="hero-ground" viewBox="0 0 1200 100" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 40 Q200 0 420 26 T840 14 T1200 6 V100 H0 Z" fill="#bccbe0" opacity=".3"/>
+    <path d="M0 66 Q240 38 560 58 T1200 50 V100 H0 Z" fill="#f4f7fb"/>
+    <path d="M0 88 Q320 70 700 84 T1200 80 V100 H0 Z" fill="#ffffff"/>
+  </svg>
+
+  <div class="topbar">
+    <button type="button" class="menu-btn" (click)="layout.toggleMenu()"
+            [attr.aria-expanded]="layout.menuOpen()" aria-controls="app-sidebar" aria-label="Open navigation">
+      <i class="fa fa-bars" aria-hidden="true"></i>
+    </button>
+
+    <form class="search" role="search" (ngSubmit)="submitSearch()">
+      <i class="fa fa-search" aria-hidden="true"></i>
+      <input type="search" name="q" [(ngModel)]="query" (focus)="showResults = true" (input)="showResults = true"
+             placeholder="Search colleagues..." autocomplete="off" aria-label="Search colleagues">
+      @if (showResults && results.length) {
+        <ul class="search-results" role="listbox" aria-label="Matching colleagues">
+          @for (person of results; track person.id) {
+            <li>
+              <button type="button" (click)="openProfile(person)">
+                <img class="avatar avatar-sm" [src]="avatar(person.christmasStatus)" alt="">
+                <span class="person-name">{{ person.userName }}</span>
+                <span class="status-badge" [class.status-badge--grinch]="person.christmasStatus === 'grinch'">
+                  {{ person.christmasStatus }}
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </form>
+
+    <div class="user-menu">
+      <button type="button" class="user-btn" (click)="userMenuOpen = !userMenuOpen"
+              aria-haspopup="menu" [attr.aria-expanded]="userMenuOpen" [attr.aria-label]="'Account menu for ' + displayName">
+        @if (me) {
+          <img class="user-avatar" [src]="avatar(me.christmasStatus)" alt="">
+        } @else {
+          <span class="user-avatar user-avatar--icon"><i class="fa fa-user" aria-hidden="true"></i></span>
+        }
+        <i class="fa fa-angle-down" aria-hidden="true"></i>
+      </button>
+      @if (userMenuOpen) {
+        <div class="user-dropdown" role="menu">
+          <div class="user-info">
+            <strong>{{ displayName }}</strong>
+            @if (me) {
+              <span class="status-badge" [class.status-badge--grinch]="me.christmasStatus === 'grinch'">{{ me.christmasStatus }}</span>
+            }
+          </div>
+          @if (!currentUser?.IsAdmin) {
+            <button type="button" role="menuitem" (click)="goToMyProfile()">
+              <i class="fa fa-user" aria-hidden="true"></i> My profile
+            </button>
+          }
+          <button type="button" role="menuitem" (click)="logout()">
+            <i class="fa fa-sign-out" aria-hidden="true"></i> Log out
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="hero-content">
+    <ng-content></ng-content>
+  </div>
+
+  <div class="hero-action">
+    <ng-content select="[heroAction]"></ng-content>
+  </div>
+</header>

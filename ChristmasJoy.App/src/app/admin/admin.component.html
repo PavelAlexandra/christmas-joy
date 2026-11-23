@@ -1,84 +1,93 @@
-<div class="container">
-  <div class="row">
-    <div class="col-md-3">
-      <h3>Manage Users</h3>
-    </div>
-  </div>
-  <div class="row">
-    <div class="col-lg-12 col-md-12" *ngIf="errorMessage">
-        <div class="alert alert-danger">
-            <strong>Error!</strong> {{errorMessage}}
-        </div>
-    </div>
-    <div class="col-lg-12 col-md-12" *ngIf="alertMessage">
-        <div class="alert alert-info">
-            <strong>Info</strong> {{alertMessage}}
-        </div>
-    </div>
-  </div>
-  <div class="row">
-    <div class="col-md-3 col-sm-12 pull-right">
-      <button class="btn btn-primary" (click)="addNewUser()" [ngClass]="{disabled : editUserId != null}">
-        Add
+<app-hero>
+  <h1 class="hero-title hero-title--sm">Manage <em>users</em></h1>
+  <p class="hero-meta">Add colleagues, fix names and emails, and see who has drawn their buddy.</p>
+</app-hero>
+
+<div class="page">
+  @if (errorMessage) {
+    <div class="alert alert-error page-alert" role="alert"><i class="fa fa-exclamation-circle" aria-hidden="true"></i> {{ errorMessage }}</div>
+  }
+  @if (alertMessage) {
+    <div class="alert alert-success page-alert" role="status"><i class="fa fa-check-circle" aria-hidden="true"></i> {{ alertMessage }}</div>
+  }
+
+  <section class="card" aria-labelledby="users-title">
+    <div class="card-header card-header--navy">
+      <i class="fa fa-users" aria-hidden="true"></i>
+      <h2 id="users-title">Users</h2>
+      @if (users) { <span class="chip">{{ users.length }} total</span> }
+      <button type="button" class="btn btn-gold btn-sm" (click)="addNewUser()" [disabled]="editUserId != null || !users">
+        <i class="fa fa-plus" aria-hidden="true"></i> Add user
       </button>
     </div>
-  </div>
-  <div class="row">
-    <div class="col-lg-10 col-md-10 col-sm-12 col-xs-12" *ngIf="users">
-      <table class="table table-striped">
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>UserName</th>
-            <th>Email</th>
-            <th>Password</th>
-            <th>Is Secret Santa</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody class="table">
-          <tr *ngFor="let user of users; let i = index">
-            <td>
-              <span *ngIf="user.id != editUserId">
-                {{user.id}}
-              </span>
-            </td>
-            <td class="specifictd">
-              <span class="specifictd" *ngIf="user.id != editUserId">
-                  {{user.userName}}
-              </span>
-              <input class="specifictd" *ngIf="user.id == editUserId" type="text" [(ngModel)]="user.userName" />
-            </td>
-            <td class="specifictd">
-                <span class="specifictd" *ngIf="user.id != editUserId">
-                    {{user.email}}
-                </span>
-                <input class="specifictd" *ngIf="user.id == editUserId" type="text" [(ngModel)]="user.email" />
-            </td>
-            <td>
-                <span *ngIf="user.id != 0">
-                    ******
-                </span>
-                <input *ngIf="user.id == 0" type="text" [(ngModel)]="user.hashedPassword" />
-            </td>
-            <td>
-              <i class="fa fa-check green" *ngIf="user.secretSantaForId"></i>
-              <i class="fa fa-close red" *ngIf="!user.secretSantaForId"></i>
-            </td>
-            <td>
-              <div *ngIf="user.id == editUserId" style="display:flex;" class="pull-right">
-                <button type="input" class="btn btn-success cmd-btn" (click)="saveUser(user)">Save</button>
-                <button type="input" class="btn btn-danger cmd-btn" (click)="cancelEdit()">Cancel</button>
-              </div>
-              <div *ngIf="user.id != editUserId" class="pull-right">
-                  <button type="input" class="btn btn-primary cmd-btn" (click)="editUser(i)" [ngClass]="{disabled : editUserId != null}">
-                    Edit
-                  </button>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+    <div class="card-body card-body--flush">
+      @if (!users && !errorMessage) {
+        <div class="loading"><span class="spinner" aria-label="Loading users"></span></div>
+      }
+      @if (users) {
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">#</th>
+                <th scope="col">User name</th>
+                <th scope="col">Email</th>
+                <th scope="col">Password</th>
+                <th scope="col">Drew buddy</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (user of users; track $index; let i = $index) {
+                <tr [class.is-editing]="user.id == editUserId">
+                  <td class="cell-num">{{ user.id == 0 ? 'new' : user.id }}</td>
+                  <td>
+                    @if (user.id == editUserId) {
+                      <input class="input input-sm" type="text" [(ngModel)]="user.userName" aria-label="User name">
+                    } @else {
+                      <span class="cell-strong">{{ user.userName }}</span>
+                    }
+                  </td>
+                  <td>
+                    @if (user.id == editUserId) {
+                      <input class="input input-sm" type="email" [(ngModel)]="user.email" aria-label="Email">
+                    } @else {
+                      <span class="cell-muted">{{ user.email }}</span>
+                    }
+                  </td>
+                  <td>
+                    @if (user.id == 0) {
+                      <input class="input input-sm" type="text" [(ngModel)]="user.hashedPassword" aria-label="Password">
+                    } @else {
+                      <span class="cell-muted" aria-label="Hidden">••••••</span>
+                    }
+                  </td>
+                  <td>
+                    @if (user.secretSantaForId) {
+                      <span class="yes"><i class="fa fa-check-circle" aria-hidden="true"></i> Yes</span>
+                    } @else {
+                      <span class="no"><i class="fa fa-circle-o" aria-hidden="true"></i> Not yet</span>
+                    }
+                  </td>
+                  <td class="cell-actions">
+                    @if (user.id == editUserId) {
+                      <button type="button" class="btn btn-green btn-sm" (click)="saveUser(user)">Save</button>
+                      <button type="button" class="btn btn-outline btn-sm" (click)="cancelEdit()">Cancel</button>
+                    } @else {
+                      <button type="button" class="btn btn-outline btn-sm" (click)="editUser(i)" [disabled]="editUserId != null">
+                        <i class="fa fa-pencil" aria-hidden="true"></i> Edit
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (!users.length) {
+          <p class="empty"><i class="fa fa-users" aria-hidden="true"></i> No users yet. Add one or import a CSV.</p>
+        }
+      }
     </div>
-  </div>
+  </section>
 </div>

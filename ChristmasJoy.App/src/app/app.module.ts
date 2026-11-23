@@ -15,6 +15,8 @@ import { ProfileComponent } from './profile/profile.component';
 import { FeedbackComponent } from './components/feedback.component';
 import { CountdownComponent } from './components/countdown.component';
 import { TimeAgoPipe } from './components/time-ago.pipe';
+import { HeroComponent } from './components/hero.component';
+import { PeopleComponent } from './people/people.component';
 
 import { AuthGuardService as AuthGuard } from './services/auth.guard';
 import { authInterceptor } from './services/auth.interceptor';
@@ -35,6 +37,8 @@ import { CommentsService } from './services/comments.service';
     ProfileComponent,
     FeedbackComponent,
     CountdownComponent,
+    HeroComponent,
+    PeopleComponent,
     TimeAgoPipe
   ],
   imports: [

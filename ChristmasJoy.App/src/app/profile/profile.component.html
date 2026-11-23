@@ -1,138 +1,183 @@
-<div class="container">
-<div class="row">
-    <div class="col-lg-12 col-md-12" *ngIf="errorMessage">
-        <div class="alert alert-danger">
-            <strong>Error!</strong> {{errorMessage}}
-        </div>
+<app-hero>
+  @if (userData) {
+    <h1 class="hero-title hero-title--sm">
+      <em>{{ userData.status.christmasStatus | uppercase }}</em> {{ userData.userInfo.userName }}
+    </h1>
+    <p class="hero-meta">
+      @if (userData.status.christmasStatus === 'magus') {
+        You carry the Christmas Spirit in your heart!
+      } @else if (isSelfProfile()) {
+        Your festive profile
+      } @else {
+        Leave {{ userData.userInfo.userName }} a kind word below
+      }
+    </p>
+  } @else {
+    <h1 class="hero-title hero-title--sm">Profile</h1>
+  }
+</app-hero>
+
+<div class="page">
+  @if (errorMessage) {
+    <div class="alert alert-error page-alert" role="alert">
+      <i class="fa fa-exclamation-circle" aria-hidden="true"></i> {{ errorMessage }}
     </div>
-</div>
-<div class="col-xs-12">
-    <img *ngIf="isLoadingUser" src="data:image/gif;base64,R0lGODlhEAAQAPIAAP///wAAAMLCwkJCQgAAAGJiYoKCgpKSkiH/C05FVFNDQVBFMi4wAwEAAAAh/hpDcmVhdGVkIHdpdGggYWpheGxvYWQuaW5mbwAh+QQJCgAAACwAAAAAEAAQAAADMwi63P4wyklrE2MIOggZnAdOmGYJRbExwroUmcG2LmDEwnHQLVsYOd2mBzkYDAdKa+dIAAAh+QQJCgAAACwAAAAAEAAQAAADNAi63P5OjCEgG4QMu7DmikRxQlFUYDEZIGBMRVsaqHwctXXf7WEYB4Ag1xjihkMZsiUkKhIAIfkECQoAAAAsAAAAABAAEAAAAzYIujIjK8pByJDMlFYvBoVjHA70GU7xSUJhmKtwHPAKzLO9HMaoKwJZ7Rf8AYPDDzKpZBqfvwQAIfkECQoAAAAsAAAAABAAEAAAAzMIumIlK8oyhpHsnFZfhYumCYUhDAQxRIdhHBGqRoKw0R8DYlJd8z0fMDgsGo/IpHI5TAAAIfkECQoAAAAsAAAAABAAEAAAAzIIunInK0rnZBTwGPNMgQwmdsNgXGJUlIWEuR5oWUIpz8pAEAMe6TwfwyYsGo/IpFKSAAAh+QQJCgAAACwAAAAAEAAQAAADMwi6IMKQORfjdOe82p4wGccc4CEuQradylesojEMBgsUc2G7sDX3lQGBMLAJibufbSlKAAAh+QQJCgAAACwAAAAAEAAQAAADMgi63P7wCRHZnFVdmgHu2nFwlWCI3WGc3TSWhUFGxTAUkGCbtgENBMJAEJsxgMLWzpEAACH5BAkKAAAALAAAAAAQABAAAAMyCLrc/jDKSatlQtScKdceCAjDII7HcQ4EMTCpyrCuUBjCYRgHVtqlAiB1YhiCnlsRkAAAOwAAAAAAAAAAAA==" />
-</div>
-<div class="row" *ngIf="userData">
-    <div id="status-img" class="col-lg-3 col-md-3 col-sm-5 col-xs-5">
-        <img class="status-img" src="/assets/images/{{userData.status.christmasStatus}}.jpg">
-        <div class="progress progress_sm" *ngIf="nextStatus && nextStatus != 'magus'">
-            <div class="progress-bar bg-green" role="progressbar"
-                [attr.aria-valuenow]="statusPercentage" aria-valuemin="0" aria-valuemax="100"
-                [style.width]="statusPercentage + '%'">
+  }
+
+  @if (isLoadingUser && !userData) {
+    <div class="loading"><span class="spinner" aria-label="Loading profile"></span></div>
+  }
+
+  @if (userData) {
+    <div class="stack">
+      <!-- Status overview -->
+      <section class="card overview" aria-label="Christmas status">
+        <div class="overview-portrait">
+          <img [src]="portrait(userData.status.christmasStatus)" alt="">
+        </div>
+
+        <div class="overview-info">
+          <span class="status-badge" [class.status-badge--grinch]="userData.status.christmasStatus === 'grinch'">
+            {{ userData.status.christmasStatus }}
+          </span>
+          <h2 class="overview-name">{{ userData.userInfo.userName }}</h2>
+          <p class="overview-age">Age: {{ userData.userInfo.age }} years old</p>
+
+          <div class="overview-stats">
+            <span class="stat"><i class="fa fa-comment" aria-hidden="true"></i>
+              {{ userData.status.noOfComments }} {{ userData.status.noOfComments === 1 ? 'message' : 'messages' }}</span>
+            <span class="stat"><i class="fa fa-gift" aria-hidden="true"></i>
+              {{ userData.wishList.length }} wishlist {{ userData.wishList.length === 1 ? 'item' : 'items' }}</span>
+          </div>
+
+          @if (nextStatus) {
+            <div class="overview-progress">
+              <div class="progress-label">
+                <img class="progress-icon" [src]="avatar(nextStatus)" alt="">
+                <span>{{ statusPercentage }}% to <b>{{ nextStatus | uppercase }}</b></span>
+              </div>
+              <div class="progress" role="progressbar" [attr.aria-valuenow]="statusPercentage"
+                   aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'Progress to ' + nextStatus">
+                <div class="progress-bar" [style.width.%]="statusPercentage"></div>
+              </div>
             </div>
+          }
         </div>
-        <div *ngIf="nextStatus && nextStatus != 'magus'">
-            <span>{{statusPercentage}}% to <b>{{nextStatus | uppercase}}</b></span>
-        </div>
-    </div>
-    <div id="profile-panel" class="col-lg-9 col-md-9 col-sm-7 col-xs-7">
-        <div class="row" *ngIf="userData.status.christmasStatus != 'magus'">
-            <h4><b>{{userData.status.christmasStatus | uppercase}}</b> {{userData.userInfo.userName}}</h4>
-        </div>
-        <div class="row" *ngIf="userData.status.christmasStatus == 'magus'">
-            <h4><b>{{userData.status.christmasStatus | uppercase}}</b> {{userData.userInfo.userName}}, you carry the Christmas Spirit in your heart! </h4>
-        </div>
-        <div class="row">
-            <h4><b>Age: </b> {{userData.userInfo.age}} years old</h4>
-        </div>
-        <div class="row" *ngIf="!userData.userInfo.secretSantaForId && isSelfProfile()">
-            <div class="col-lg-4 col-md-4 col-sm-12 col-xs-12">
-                <button [disabled]="loadingSanta" class="btn btn-santa" (click)="generateSecretReceiver()">
-                    <i class="fa fa-user-secret"></i> Make me a Santa Helper!
+
+        @if (isSelfProfile()) {
+          <div class="overview-santa">
+            @if (!userData.userInfo.secretSantaForId) {
+              <div class="santa-cta">
+                <i class="fa fa-user-secret" aria-hidden="true"></i>
+                <p>Ready to spread some joy? Draw the colleague you'll be Secret Santa for.</p>
+                <button type="button" class="btn btn-gold" [disabled]="loadingSanta" (click)="generateSecretReceiver()">
+                  @if (loadingSanta) { <span class="spinner spinner-sm"></span> } @else { <i class="fa fa-gift" aria-hidden="true"></i> }
+                  Make me a Santa Helper!
                 </button>
-                <img *ngIf="loadingSanta" src="data:image/gif;base64,R0lGODlhEAAQAPIAAP///wAAAMLCwkJCQgAAAGJiYoKCgpKSkiH/C05FVFNDQVBFMi4wAwEAAAAh/hpDcmVhdGVkIHdpdGggYWpheGxvYWQuaW5mbwAh+QQJCgAAACwAAAAAEAAQAAADMwi63P4wyklrE2MIOggZnAdOmGYJRbExwroUmcG2LmDEwnHQLVsYOd2mBzkYDAdKa+dIAAAh+QQJCgAAACwAAAAAEAAQAAADNAi63P5OjCEgG4QMu7DmikRxQlFUYDEZIGBMRVsaqHwctXXf7WEYB4Ag1xjihkMZsiUkKhIAIfkECQoAAAAsAAAAABAAEAAAAzYIujIjK8pByJDMlFYvBoVjHA70GU7xSUJhmKtwHPAKzLO9HMaoKwJZ7Rf8AYPDDzKpZBqfvwQAIfkECQoAAAAsAAAAABAAEAAAAzMIumIlK8oyhpHsnFZfhYumCYUhDAQxRIdhHBGqRoKw0R8DYlJd8z0fMDgsGo/IpHI5TAAAIfkECQoAAAAsAAAAABAAEAAAAzIIunInK0rnZBTwGPNMgQwmdsNgXGJUlIWEuR5oWUIpz8pAEAMe6TwfwyYsGo/IpFKSAAAh+QQJCgAAACwAAAAAEAAQAAADMwi6IMKQORfjdOe82p4wGccc4CEuQradylesojEMBgsUc2G7sDX3lQGBMLAJibufbSlKAAAh+QQJCgAAACwAAAAAEAAQAAADMgi63P7wCRHZnFVdmgHu2nFwlWCI3WGc3TSWhUFGxTAUkGCbtgENBMJAEJsxgMLWzpEAACH5BAkKAAAALAAAAAAQABAAAAMyCLrc/jDKSatlQtScKdceCAjDII7HcQ4EMTCpyrCuUBjCYRgHVtqlAiB1YhiCnlsRkAAAOwAAAAAAAAAAAA==" />
-            </div>
-        </div>
-        <div class="row" *ngIf="userData.userInfo.secretSantaForId && isSelfProfile()">
-            <div class="col-lg-6 col-md-5 col-sm-12 col-xs-12" style="padding: 0px;">
-                <div class="panel panel-default" [ngClass]="{'panel-open': isSantaPanelOpen}">
-                    <div class="panel-heading heading-santa" (click)="toggleSantaPanelOpen($event)">
-                        <span>My Secret Info</span>
-                        <i *ngIf="isSantaPanelOpen" class="pull-right fa fa-chevron-up"></i>
-                        <i *ngIf="!isSantaPanelOpen" class="pull-right fa fa-chevron-down"></i>
-                    </div>
-                    <div class="panel-collapse" [hidden]="!isSantaPanelOpen">
-                        <div class="panel-body">
-                            <div class="col-sm-12">
-                                <div class="col-sm-12">
-                                    <span>You are a Secret Santa for </span>
-                                    <span><b>{{userData.userInfo.secretSantaFor}}</b></span>
-                                </div>
-                                <div class="col-sm-12">
-                                    <span>Check your buddy's
-                                        <a [routerLink]="['/profile', userData.userInfo.secretSantaForId]">
-                                            <i class="fa fa-gift"></i> wishlist
-                                        </a>
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+              </div>
+            } @else {
+              <div class="secret-panel" [class.is-open]="isSantaPanelOpen">
+                <button type="button" class="secret-toggle" (click)="toggleSantaPanelOpen()"
+                        [attr.aria-expanded]="isSantaPanelOpen" aria-controls="secret-info">
+                  <i class="fa fa-user-secret" aria-hidden="true"></i>
+                  <span>My Secret Info</span>
+                  <i class="fa fa-angle-down caret" aria-hidden="true"></i>
+                </button>
+                <div class="secret-body" id="secret-info" [hidden]="!isSantaPanelOpen">
+                  <p>You are a Secret Santa for <b>{{ userData.userInfo.secretSantaFor }}</b></p>
+                  <a class="btn btn-green btn-sm" [routerLink]="['/profile', userData.userInfo.secretSantaForId]" fragment="wishlist">
+                    <i class="fa fa-gift" aria-hidden="true"></i> Check your buddy's wishlist
+                  </a>
                 </div>
-            </div>
-        </div>
+              </div>
+            }
+          </div>
+        }
+      </section>
+
+      <div class="grid-2">
+        <!-- Wishlist -->
+        <section class="card wishlist-card" id="wishlist" aria-labelledby="wishlist-title"
+                 [class.is-collapsed]="!isWishlistOpen">
+          <div class="card-header card-header--green">
+            <i class="fa fa-gift" aria-hidden="true"></i>
+            <h2 id="wishlist-title">Wishlist</h2>
+            <span class="chip">{{ userData.wishList.length }} / {{ maxWishlistItems }}</span>
+            <!-- phones only: the whole header toggles the list -->
+            <button type="button" class="collapse-toggle" (click)="toggleWishlist()"
+                    [attr.aria-expanded]="isWishlistOpen" aria-controls="wishlist-body"
+                    [attr.aria-label]="isWishlistOpen ? 'Collapse wishlist' : 'Expand wishlist'">
+              <i class="fa fa-angle-down" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="card-body card-body--flush" id="wishlist-body">
+            @if (wishlistError) {
+              <div class="alert alert-error wish-error" role="alert">
+                <i class="fa fa-exclamation-circle" aria-hidden="true"></i> {{ wishlistError }}
+              </div>
+            }
+            @if (userData.wishList.length) {
+              <ul class="wishlist">
+                @for (item of userData.wishList; track $index; let i = $index) {
+                  <li class="wish" [class.is-editing]="item.isEdited">
+                    <i class="fa fa-snowflake-o wish-icon" aria-hidden="true"></i>
+                    @if (item.isEdited) {
+                      <input class="input wish-input" type="text" [maxlength]="50" [(ngModel)]="item.item"
+                             (keydown.enter)="savewishlist(item)" (keydown.escape)="closewishlistedit(item, i)"
+                             placeholder="What would make you smile?" aria-label="Wishlist item">
+                      <button type="button" class="icon-btn icon-btn--green" (click)="savewishlist(item)"
+                              [disabled]="!item.item || isSavingWishList" aria-label="Save item">
+                        <i class="fa fa-check" aria-hidden="true"></i>
+                      </button>
+                      <button type="button" class="icon-btn icon-btn--red" (click)="closewishlistedit(item, i)" aria-label="Cancel">
+                        <i class="fa fa-times" aria-hidden="true"></i>
+                      </button>
+                    } @else {
+                      <span class="wish-text">{{ item.item }}</span>
+                      @if (canEdit()) {
+                        <button type="button" class="icon-btn" (click)="editwishlist(item)" aria-label="Edit item">
+                          <i class="fa fa-pencil" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="icon-btn icon-btn--red" (click)="deletewishlist(item, i)"
+                                [disabled]="isSavingWishList" aria-label="Delete item">
+                          <i class="fa fa-trash-o" aria-hidden="true"></i>
+                        </button>
+                      }
+                    }
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="empty"><i class="fa fa-gift" aria-hidden="true"></i>
+                @if (isSelfProfile()) { Your wishlist is empty — add a few ideas for your Secret Santa. }
+                @else { No wishlist items added yet. }
+              </p>
+            }
+
+            @if (isSavingWishList) {
+              <div class="wish-saving"><span class="spinner spinner-sm"></span> Saving…</div>
+            }
+            @if (canAdd()) {
+              <div class="wish-add">
+                <button type="button" class="btn btn-outline btn-sm" (click)="addToWishlist()">
+                  <i class="fa fa-plus" aria-hidden="true"></i> Add item
+                </button>
+              </div>
+            }
+          </div>
+        </section>
+
+        <!-- Feedback -->
+        <section class="card" id="feedback" aria-labelledby="feedback-title">
+          <div class="card-header card-header--navy">
+            <i class="fa fa-comments" aria-hidden="true"></i>
+            <h2 id="feedback-title">Santa's Helpers wrote</h2>
+          </div>
+          <div class="card-body card-body--flush">
+            <feedback-panel [userId]="userId"></feedback-panel>
+          </div>
+        </section>
+      </div>
     </div>
-</div>
-<div class="row">
-    <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12" >
-            <div class="panel panel-default" *ngIf="userData">
-                <div class="panel-heading">
-                    <span><i class="fa fa-gift fa-2x"></i> Wishlist</span>
-                </div>
-                <div class="panel-body">
-                    <div class="row" *ngIf="userData.wishList.length == 0" style="margin-left:2px;">
-                        No wishlist items added. :(
-                    </div>
-                    <div class="row" *ngFor="let item of userData.wishList; let i = index;">
-                        <div class="col-lg-1 col-md-1 col-sm-2 col-xs-2">
-                            <i class="fa fa-snowflake-o wishlist-item"></i>
-                        </div>
-                        <div class="col-lg-9 col-md-9 col-sm-7 col-xs-7">
-                            <div class="row" *ngIf="!item.isEdited">
-                                {{item.item}}
-                            </div>
-                            <div class="row" *ngIf="item.isEdited">
-                                <input type="text" [maxlength]="50" style="width:100%;" [(ngModel)]="item.item">
-                            </div>
-                        </div>
-                        <div class="col-lg-1 col-md-1 col-sm-1 col-xs-1">
-                            <a class="cmd-link" *ngIf="canEdit()" (click)="editwishlist(item, i)">
-                                <i class="fa fa-edit"></i>
-                            </a>
-                            <a class="cmd-link"
-                                *ngIf="item.isEdited"
-                                (click)="savewishlist(item, i)"
-                                [ngClass]="{'not-active': !item.item || isSavingWishList}">
-                                <i class="fa fa-check fa-green"></i>
-                            </a>
-                        </div>
-                        <div class="col-lg-1 col-md-1 col-sm-1 col-xs-1">
-                            <a class="cmd-link" *ngIf="canEdit()" (click)="deletewishlist(item, i)"
-                            [ngClass]="{'not-active': isSavingWishList}">
-                                <i class="fa fa-trash fa-red"></i>
-                            </a>
-                            <a class="cmd-link" *ngIf="item.isEdited" (click)="closewishlistedit(item, i)">
-                                    <i class="fa fa-close fa-red"></i>
-                                </a>
-                        </div>
-                    </div>
-                    <div class="col-xs-12">
-                            <img *ngIf="isSavingWishList" src="data:image/gif;base64,R0lGODlhEAAQAPIAAP///wAAAMLCwkJCQgAAAGJiYoKCgpKSkiH/C05FVFNDQVBFMi4wAwEAAAAh/hpDcmVhdGVkIHdpdGggYWpheGxvYWQuaW5mbwAh+QQJCgAAACwAAAAAEAAQAAADMwi63P4wyklrE2MIOggZnAdOmGYJRbExwroUmcG2LmDEwnHQLVsYOd2mBzkYDAdKa+dIAAAh+QQJCgAAACwAAAAAEAAQAAADNAi63P5OjCEgG4QMu7DmikRxQlFUYDEZIGBMRVsaqHwctXXf7WEYB4Ag1xjihkMZsiUkKhIAIfkECQoAAAAsAAAAABAAEAAAAzYIujIjK8pByJDMlFYvBoVjHA70GU7xSUJhmKtwHPAKzLO9HMaoKwJZ7Rf8AYPDDzKpZBqfvwQAIfkECQoAAAAsAAAAABAAEAAAAzMIumIlK8oyhpHsnFZfhYumCYUhDAQxRIdhHBGqRoKw0R8DYlJd8z0fMDgsGo/IpHI5TAAAIfkECQoAAAAsAAAAABAAEAAAAzIIunInK0rnZBTwGPNMgQwmdsNgXGJUlIWEuR5oWUIpz8pAEAMe6TwfwyYsGo/IpFKSAAAh+QQJCgAAACwAAAAAEAAQAAADMwi6IMKQORfjdOe82p4wGccc4CEuQradylesojEMBgsUc2G7sDX3lQGBMLAJibufbSlKAAAh+QQJCgAAACwAAAAAEAAQAAADMgi63P7wCRHZnFVdmgHu2nFwlWCI3WGc3TSWhUFGxTAUkGCbtgENBMJAEJsxgMLWzpEAACH5BAkKAAAALAAAAAAQABAAAAMyCLrc/jDKSatlQtScKdceCAjDII7HcQ4EMTCpyrCuUBjCYRgHVtqlAiB1YhiCnlsRkAAAOwAAAAAAAAAAAA==" />
-                    </div>
-                    <div class="row centerd-link" *ngIf="canAdd()">
-                        <a class="cmd-link" (click)="addToWishlist()">
-                            <i class="fa fa-plus fa-green"> Add</i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-    </div>
-    <div id="comments-panel" class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
-        <div class="panel panel-default" *ngIf="userData">
-            <div class="panel-heading">
-                <span><i class="fa fa-comments fa-2x"></i> Santa's Helpers wrote:</span><br>
-            </div>
-            <div class="panel-body long-list-panel" style="padding: 2px !important;">
-                <feedback-panel [userId]="userId"></feedback-panel>
-            </div>
-        </div>
-    </div>
-</div>
+  }
 </div>
