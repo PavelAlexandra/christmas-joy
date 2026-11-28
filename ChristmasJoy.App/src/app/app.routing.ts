@@ -1,5 +1,5 @@
-import { ModuleWithProviders } from '@angular/core';
-import { Routes, RouterModule } from '@angular/router';
+import { ModuleWithProviders, inject } from '@angular/core';
+import { CanMatchFn, Routes, RouterModule } from '@angular/router';
 
 import { AuthGuardService as AuthGuard } from './services/auth.guard';
 import { LoginComponent } from './login/login.component';
@@ -8,12 +8,22 @@ import { DashboardComponent } from './dashboard/dashboard.component';
 import { ProfileComponent } from './profile/profile.component';
 import { ImportComponent } from './admin/import/import.component';
 import { PeopleComponent } from './people/people.component';
+import { SigninComponent } from './signin/signin.component';
+import { AuthService } from './services/auth.service';
+
+/** "/" shows the dashboard when signed in, the Sign in with Microsoft screen otherwise. */
+const signedIn: CanMatchFn = () => inject(AuthService).isLoggedIn();
 
 const appRoutes: Routes = [
-    { path: '', 
+    {
+      path: '',
+      pathMatch: 'full',
       component: DashboardComponent,
-      canActivate: [AuthGuard] 
+      canMatch: [signedIn],
+      canActivate: [AuthGuard]
     },
+    { path: '', pathMatch: 'full', component: SigninComponent },
+    // password login (kept as before)
     { path: 'login', component: LoginComponent },
     {
       path: 'people',

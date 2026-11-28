@@ -1,4 +1,5 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 
 import { AuthService } from '../services/auth.service';
 import { Comment } from '../models/Comment';
@@ -32,7 +33,8 @@ export class FeedbackComponent implements OnInit, OnDestroy {
 
   constructor(private authSrv: AuthService,
       private commService: CommentsService,
-      public usersService: UsersService) {
+      public usersService: UsersService,
+      private route: ActivatedRoute) {
 
    }
 
@@ -46,6 +48,35 @@ export class FeedbackComponent implements OnInit, OnDestroy {
       }
       this.getComments();
     });
+
+    // came from a "Leave feedback" button (People page, header): open the message box right away
+    if (this.route.snapshot.fragment === 'feedback' && this.canAddComment()) {
+      this.addComment();
+      setTimeout(() => document.getElementById('comment-text')?.focus({ preventScroll: true }), 400);
+    }
+   }
+
+   /** Name of the person this panel belongs to (the recipient of new messages). */
+   get recipientName(): string {
+     return this.usersStatusMap?.[this.userId]?.userName || 'this colleague';
+   }
+
+   /** Plain-language explanation of who will see the message being written. */
+   get visibilityHint(): string {
+     if (!this.newComment) {
+       return '';
+     }
+     const name = this.recipientName;
+     if (this.newComment.isPrivate && this.newComment.isAnonymous) {
+       return `Only ${name} will see this message, and not who wrote it.`;
+     }
+     if (this.newComment.isPrivate) {
+       return `Only ${name} will see this message, signed with your name.`;
+     }
+     if (this.newComment.isAnonymous) {
+       return 'Everyone can read this message, but your name stays hidden.';
+     }
+     return 'Everyone can read this message, signed with your name.';
    }
 
    getComments() {
@@ -170,7 +201,7 @@ export class FeedbackComponent implements OnInit, OnDestroy {
           if (!this.newComment.isPrivate) {
             this.userComments.unshift(this.newComment);
           } else {
-            this.successMessage = "Your private message was sent succesfuly.";
+            this.successMessage = `Your private message to ${this.recipientName} was sent. Only they can see it, so it won't show up in this list.`;
           }
           this.newComment = null;
           this.mySentComments++;

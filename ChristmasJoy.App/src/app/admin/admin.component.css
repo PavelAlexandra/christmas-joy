@@ -11,3 +11,19 @@
 
 .yes { color: var(--green-700); font-weight: 600; white-space: nowrap; }
 .no { color: var(--ink-400); white-space: nowrap; }
+
+.role-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--navy-800);
+  color: var(--white);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.lock { margin-left: 6px; color: var(--ink-400); }

@@ -43,6 +43,10 @@ export class AuthService extends BaseService {
     if (decoded) {
       this.currentUser = new LoggedInUser();
       this.currentUser.IsAdmin = decoded.role === 'Admin';
+      // tokens issued before the flag existed have no claim: non-admins always took part
+      this.currentUser.IsSecretSanta = decoded.isSecretSanta !== undefined
+        ? decoded.isSecretSanta === 'true'
+        : decoded.role !== 'Admin';
       this.currentUser.Email = decoded.sub;
       this.currentUser.Id = +decoded.id;
     } else {
@@ -83,17 +87,29 @@ export class AuthService extends BaseService {
     return this.http
       .post<any>(this.baseUrl + '/authorize', { Email: email, Password: password })
       .pipe(
-        map(res => {
-          this.setToken(res.access_token);
-          this.setCurrentUser(res.access_token);
-
-          this._authNavStatusSource.next(true);
-          this._authCurrentUserSource.next(this.currentUser);
-
-          return true;
-        }),
+        map(res => this.completeLogin(res)),
         catchError(err => this.handleError(err))
       );
+  }
+
+  /** Exchanges a Microsoft ID token for this app's token (same token as the password login). */
+  loginWithMicrosoft(idToken: string) {
+    return this.http
+      .post<any>(this.baseUrl + '/authorize/microsoft', { IdToken: idToken })
+      .pipe(
+        map(res => this.completeLogin(res)),
+        catchError(err => this.handleError(err))
+      );
+  }
+
+  private completeLogin(res: any): boolean {
+    this.setToken(res.access_token);
+    this.setCurrentUser(res.access_token);
+
+    this._authNavStatusSource.next(true);
+    this._authCurrentUserSource.next(this.currentUser);
+
+    return true;
   }
 
   logout() {

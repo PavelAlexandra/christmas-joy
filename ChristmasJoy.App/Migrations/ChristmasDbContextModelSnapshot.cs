@@ -81,6 +81,8 @@ namespace ChristmasJoy.App.Migrations
 
                     b.Property<bool>("IsAdmin");
 
+                    b.Property<bool>("IsSecretSanta");
+
                     b.Property<string>("SecretSantaFor");
 
                     b.Property<int?>("SecretSantaForId");

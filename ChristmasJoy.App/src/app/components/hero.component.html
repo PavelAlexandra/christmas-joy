@@ -126,7 +126,7 @@
               <span class="status-badge" [class.status-badge--grinch]="me.christmasStatus === 'grinch'">{{ me.christmasStatus }}</span>
             }
           </div>
-          @if (!currentUser?.IsAdmin) {
+          @if (!currentUser?.IsAdmin || currentUser?.IsSecretSanta) {
             <button type="button" role="menuitem" (click)="goToMyProfile()">
               <i class="fa fa-user" aria-hidden="true"></i> My profile
             </button>

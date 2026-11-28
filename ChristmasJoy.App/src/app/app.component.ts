@@ -14,6 +14,7 @@ import { LayoutService } from './services/layout.service';
 export class AppComponent implements OnInit, OnDestroy {
   isLoggedIn = false;
   isAdmin = false;
+  isSecretSanta = false;
   userId: number;
   isAdminMenuOpen = false;
 
@@ -31,6 +32,7 @@ export class AppComponent implements OnInit, OnDestroy {
       this.authService.authCurrentUser$.subscribe(user => {
         if (user) {
           this.isAdmin = user.IsAdmin;
+          this.isSecretSanta = user.IsSecretSanta;
           this.userId = user.Id;
         }
       }));

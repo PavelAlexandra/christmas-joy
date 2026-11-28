@@ -9,7 +9,8 @@ namespace ChristmasJoy.App.Helpers
   {
     public MappingProfile()
     {
-      CreateMap<User, UserViewModel>();
+      CreateMap<User, UserViewModel>()
+        .ForMember(u => u.IsPicked, options => options.Ignore());
       CreateMap<UserViewModel, User>();
 
       CreateMap<Comment, CommentViewModel>()

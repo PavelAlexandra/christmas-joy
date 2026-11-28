@@ -1,4 +1,4 @@
-import { NgModule, provideZoneChangeDetection } from '@angular/core';
+import { NgModule, inject, provideAppInitializer, provideZoneChangeDetection } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
@@ -17,6 +17,8 @@ import { CountdownComponent } from './components/countdown.component';
 import { TimeAgoPipe } from './components/time-ago.pipe';
 import { HeroComponent } from './components/hero.component';
 import { PeopleComponent } from './people/people.component';
+import { SigninComponent } from './signin/signin.component';
+import { MicrosoftAuthService } from './services/microsoft-auth.service';
 
 import { AuthGuardService as AuthGuard } from './services/auth.guard';
 import { authInterceptor } from './services/auth.interceptor';
@@ -39,6 +41,7 @@ import { CommentsService } from './services/comments.service';
     CountdownComponent,
     HeroComponent,
     PeopleComponent,
+    SigninComponent,
     TimeAgoPipe
   ],
   imports: [
@@ -48,6 +51,8 @@ import { CommentsService } from './services/comments.service';
   ],
   providers: [
     provideZoneChangeDetection(),
+    // finish a "Sign in with Microsoft" redirect before the first navigation
+    provideAppInitializer(() => inject(MicrosoftAuthService).handleRedirect()),
     provideHttpClient(withInterceptors([authInterceptor])),
     { provide: RouteReuseStrategy, useClass: NoReuseStrategy },
     AuthGuard,

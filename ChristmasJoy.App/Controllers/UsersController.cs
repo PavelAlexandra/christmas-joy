@@ -24,7 +24,9 @@ namespace ChristmasJoy.App.Controllers
     private readonly IWishListRepository _wishListRepo;
     private readonly ICommentsRepository _commentsRepo;
     
-    private readonly SemaphoreSlim _semaphore = new SemaphoreSlim(1, 1);
+    // static: controllers are created per request, so an instance lock would never be shared
+    private static readonly SemaphoreSlim _semaphore = new SemaphoreSlim(1, 1);
+    private static readonly Random _random = new Random();
 
     public UsersController(ISecretSantasRepository santasRepository,
       IUserRepository userRepository,
@@ -54,15 +56,23 @@ namespace ChristmasJoy.App.Controllers
         {
           return BadRequest(Errors.AddErrorToModelState("user_id", "User already is a secret santa.", ModelState));
         }
+        if (!user.IsSecretSanta)
+        {
+          return BadRequest(Errors.AddErrorToModelState("user_id", "You're not taking part in this year's Secret Santa.", ModelState));
+        }
 
         await _semaphore.WaitAsync();
         try
         {
           var availableReceivers = _santasRepo.GetAvailableReceivers(secretSantaId);
+          if (availableReceivers.Count == 0)
+          {
+            return BadRequest(Errors.AddErrorToModelState("user_id", "There is no one left to draw.", ModelState));
+          }
 
-          Random rnd = new Random();
-          var randomReceiverIndex = rnd.Next(1, availableReceivers.Count);
-          var receiver = availableReceivers[randomReceiverIndex-1];
+          // Next(n) returns 0..n-1, so every available receiver can be drawn
+          // (the old Next(1, n) could never pick the last one)
+          var receiver = availableReceivers[_random.Next(availableReceivers.Count)];
 
           var secretName = await _santasRepo.SetSecretSantaAsync(receiver.ReceiverUserId, secretSantaId);
           
@@ -125,7 +135,7 @@ namespace ChristmasJoy.App.Controllers
       {
         var usersMap = new Dictionary<int, UserStatus>();
   
-        var users = _userRepo.GetAllNonAdminUsers();
+        var users = _userRepo.GetVisibleUsers();
         if (users != null)
         {
           foreach (var user in users)
@@ -150,7 +160,7 @@ namespace ChristmasJoy.App.Controllers
     {
       try
       {
-        var users = _userRepo.GetAllNonAdminUsers();
+        var users = _userRepo.GetVisibleUsers();
         var userStatuses = new List<UserStatus>();
         foreach(var user in users)
         {

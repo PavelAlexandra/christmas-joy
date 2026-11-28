@@ -1,4 +1,37 @@
 .page-alert { margin-bottom: 20px; }
+
+/* ---------- good / naughty lists: fixed height, scroll inside the card ---------- */
+
+.list-scroll {
+  max-height: min(520px, 62vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--cream-300) transparent;
+}
+
+/* column headers stay visible while scrolling */
+.list-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  box-shadow: inset 0 -1px 0 var(--cream-200);
+}
+
+.list-scroll:focus-visible { box-shadow: inset var(--focus-ring); border-radius: 0; }
+
+@media (max-width: 560px) {
+  .list-scroll { max-height: min(420px, 55vh); }
+
+  /* tighter columns so the table fits a phone without sideways scrolling */
+  .list-scroll .data-table th,
+  .list-scroll .data-table td { padding-left: 8px; padding-right: 8px; }
+  .list-scroll .data-table th:first-child,
+  .list-scroll .data-table td:first-child { padding-left: 16px; width: 36px; }
+  .list-scroll .data-table th:last-child,
+  .list-scroll .data-table td:last-child { padding-right: 16px; }
+  .list-scroll .person { gap: 10px; }
+}
 .card-alert { margin: 16px 22px 0; }
 
 /* ---------- hero countdowns ---------- */
@@ -24,70 +57,41 @@
 }
 .countdown-pill .fa { color: var(--gold-400); }
 
-/* ---------- secret santa buddy ---------- */
+/* ---------- hero: draw your buddy ---------- */
 
-.santa-body { display: flex; flex-direction: column; gap: 14px; }
-
-.buddy {
-  display: grid;
-  grid-template-columns: 170px minmax(0, 1fr);
-  gap: 28px;
-  align-items: center;
-}
-
-.buddy-portrait {
-  width: 170px;
-  height: 170px;
-  padding: 6px;
-  border-radius: 50%;
-  background: linear-gradient(160deg, var(--gold-400), var(--gold-600));
-  box-shadow: var(--shadow-gold);
-}
-.buddy-portrait img {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
-  object-position: 50% 30%;
-  border: 3px solid var(--cream-50);
-}
-
-.buddy-info {
+.hero-draw {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-left: 28px;
-  border-left: 1px solid var(--cream-200);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 18px;
 }
 
-.buddy-name {
-  font-family: var(--font-body);
-  font-size: 26px;
-  font-weight: 700;
+.btn-santa {
+  padding: 12px 22px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, #d23a3f, var(--red-700));
+  border-color: rgba(255, 255, 255, .25);
+  color: var(--white);
+  font-size: 16px;
+  box-shadow: 0 6px 18px rgba(176, 40, 45, .45);
 }
-.buddy-status { color: var(--green-700); }
+.btn-santa:hover:not(:disabled) { background: linear-gradient(180deg, #e04449, var(--red-600)); color: var(--white); }
+.btn-santa .fa { color: var(--gold-400); }
 
-.buddy-age { margin: -8px 0 4px; font-size: 18px; color: var(--ink-700); }
+.hero-draw-hint { font-size: 14px; color: #d7dfec; }
 
-.buddy-row { display: flex; align-items: center; gap: 12px; color: var(--ink-900); }
-.buddy-icon { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; flex: none; }
-.buddy-progress { flex: 1; display: flex; flex-direction: column; gap: 6px; }
-.buddy-progress-label { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; }
-.buddy-progress-label > b { font-size: 18px; }
-
-.buddy-wishlist { font-size: 15px; color: var(--ink-700); }
-.buddy-wishlist:hover { color: var(--green-700); }
-.buddy-wishlist b { color: var(--ink-900); }
-.buddy-wishlist .fa { width: 30px; text-align: center; font-size: 24px; color: var(--gold-500); }
-
-.buddy-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.buddy-empty p { margin: 0; }
-
-@media (max-width: 600px) {
-  .buddy { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 18px; }
-  .buddy-info { padding-left: 0; border-left: none; width: 100%; }
-  .buddy-portrait { width: 140px; height: 140px; }
+.hero-draw-error {
+  flex-basis: 100%;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(176, 40, 45, .85);
+  color: var(--white);
+  font-size: 14px;
 }
+
+.span-all { grid-column: 1 / -1; }
 
 /* ---------- recent feedback ---------- */
 

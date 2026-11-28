@@ -54,6 +54,7 @@ namespace ChristmasJoy.App.Services
           UserName = record.UserName,
           Age = random.Next(100, 200),
           IsAdmin = false,
+          IsSecretSanta = true,
           SecretSantaForId = null,
           HashedPassword = hashedPassword
         };

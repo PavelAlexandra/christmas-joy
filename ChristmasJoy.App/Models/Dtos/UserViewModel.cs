@@ -16,6 +16,13 @@ namespace ChristmasJoy.App.Models.Dtos
         [JsonProperty(PropertyName = "isAdmin")]
         public bool IsAdmin { get; set; }
 
+        [JsonProperty(PropertyName = "isSecretSanta")]
+        public bool IsSecretSanta { get; set; } = true;
+
+        /// <summary>Someone already drew this user (read-only, not stored on the user).</summary>
+        [JsonProperty(PropertyName = "isPicked")]
+        public bool IsPicked { get; set; }
+
         [JsonProperty(PropertyName = "hashedPassword")]
         public string HashedPassword { get; set; }
 

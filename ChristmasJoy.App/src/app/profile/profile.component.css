@@ -36,6 +36,11 @@
 .progress-label { display: flex; align-items: center; gap: 10px; font-size: 15px; }
 .progress-icon { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
 
+.level-up { width: 100%; max-width: 420px; margin-top: 6px; font-size: 14px; color: var(--ink-700); }
+.level-up { margin-bottom: 0; color: var(--ink-500); }
+.level-up .fa { color: var(--gold-500); margin-right: 4px; }
+.level-up a { font-weight: 600; white-space: nowrap; }
+
 /* ---------- secret santa ---------- */
 
 .overview-santa { align-self: stretch; display: flex; align-items: center; }

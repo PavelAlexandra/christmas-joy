@@ -52,11 +52,47 @@ namespace ChristmasJoy.App.DbRepositories.SqLite
       }
     }
 
-    public List<UserViewModel> GetAllNonAdminUsers()
+    public List<UserViewModel> GetVisibleUsers()
     {
       using (var db = dbContextFactory.CreateDbContext(_appConfig))
       {
-        return db.Users.Where(u => !u.IsAdmin).Select(user => _mapper.Map<User, UserViewModel>(user)).ToList();
+        return db.Users
+          .Where(u => !u.IsAdmin || u.IsSecretSanta)
+          .Select(user => _mapper.Map<User, UserViewModel>(user))
+          .ToList();
+      }
+    }
+
+    public List<UserViewModel> GetAllUsers()
+    {
+      using (var db = dbContextFactory.CreateDbContext(_appConfig))
+      {
+        var pickedIds = new HashSet<int>(db.SecretSantas
+          .Where(s => s.SantaUserId != null)
+          .Select(s => s.ReceiverUserId)
+          .ToList());
+
+        var users = db.Users.ToList().Select(user => _mapper.Map<User, UserViewModel>(user)).ToList();
+        foreach (var user in users)
+        {
+          user.IsPicked = pickedIds.Contains(user.Id);
+        }
+        return users;
+      }
+    }
+
+    public UserViewModel FindUserByEmailIgnoreCase(string email)
+    {
+      if (string.IsNullOrWhiteSpace(email))
+      {
+        return null;
+      }
+
+      var normalized = email.Trim().ToLower();
+      using (var db = dbContextFactory.CreateDbContext(_appConfig))
+      {
+        var user = db.Users.Where(u => u.Email != null && u.Email.Trim().ToLower() == normalized).FirstOrDefault();
+        return user == null ? null : _mapper.Map<User, UserViewModel>(user);
       }
     }
 
@@ -97,9 +133,9 @@ namespace ChristmasJoy.App.DbRepositories.SqLite
       }
     }
 
+    /// <summary>Updates the fields an admin can edit: user name, email and the Secret Santa flag.</summary>
     public async Task UpdateUserAsync(UserViewModel item)
     {
-      var dbUser = _mapper.Map<UserViewModel, User>(item);
       using (var db = dbContextFactory.CreateDbContext(_appConfig))
       {
         var user = await db.Users.FindAsync(item.Id);
@@ -107,7 +143,10 @@ namespace ChristmasJoy.App.DbRepositories.SqLite
         {
           throw new KeyNotFoundException($"User with id '{item.Id}' was not found.");
         }
-        user = dbUser;
+        // (previously this reassigned a local variable, so admin edits were never saved)
+        user.UserName = item.UserName;
+        user.Email = item.Email;
+        user.IsSecretSanta = item.IsSecretSanta;
         await db.SaveChangesAsync();
       }
     }

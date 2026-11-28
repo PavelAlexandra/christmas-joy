@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Cors.Internal;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
@@ -40,6 +41,14 @@ namespace ChristmasJoy.App
             var jwtAppSettingsOptions = Configuration.GetSection("JwtIssuerOptions");
 
             var SecretKey = jwtAppSettingsOptions["SecretKey"];
+            // HS256 needs a key longer than 128 bits; shorter keys sign fine but then fail
+            // validation on every request (IDX10603). Fail fast with a clear message instead.
+            if (string.IsNullOrEmpty(SecretKey) || Encoding.ASCII.GetByteCount(SecretKey) < 32)
+            {
+                throw new InvalidOperationException(
+                    "JwtIssuerOptions:SecretKey must be at least 32 characters (use a long random value). " +
+                    "In Azure set it as the App Service setting JwtIssuerOptions__SecretKey.");
+            }
             SymmetricSecurityKey _signingKey = new SymmetricSecurityKey(Encoding.ASCII.GetBytes(SecretKey));
 
             var tokenValidationParameters = new TokenValidationParameters
@@ -83,6 +92,11 @@ namespace ChristmasJoy.App
               Audience = jwtAppSettingsOptions[nameof(JwtIssuerOptions.Audience)],
               SigningCredentials = new SigningCredentials(_signingKey, SecurityAlgorithms.HmacSha256)
             });
+
+            var azureAdOptions = new AzureAdOptions();
+            Configuration.GetSection("AzureAd").Bind(azureAdOptions);
+            services.AddSingleton(azureAdOptions);
+            services.AddSingleton<IMicrosoftTokenValidator, MicrosoftTokenValidator>();
 
             var appConfig = new AppConfiguration(Configuration);
             services.AddSingleton<IAppConfiguration>(appConfig);
@@ -147,7 +161,7 @@ namespace ChristmasJoy.App
                    !Path.HasExtension(context.Request.Path.Value) &&
                    !context.Request.Path.Value.StartsWith("/api/"))
                 {
-                    context.Request.Path = "index.html";
+                    context.Request.Path = "/index.html";
                     await next();
                 }
             });

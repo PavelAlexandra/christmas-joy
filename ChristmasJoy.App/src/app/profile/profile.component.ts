@@ -96,6 +96,9 @@ export class ProfileComponent implements OnInit, OnDestroy {
     if (fragment === 'wishlist') {
       this.isWishlistOpen = true;
     }
+    if (fragment === 'secret-santa') {
+      this.isSantaPanelOpen = true; // just drew from the home page: reveal the result
+    }
     if (fragment) {
       setTimeout(() => document.getElementById(fragment)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     }

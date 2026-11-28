@@ -62,11 +62,23 @@
               </div>
             </div>
           }
+          @if (isSelfProfile()) {
+            <p class="level-up">
+              <i class="fa fa-star" aria-hidden="true"></i>
+              Every kind message you send or receive brings you closer to your next level.
+              <a routerLink="/people">Write to a colleague</a>
+            </p>
+          }
         </div>
 
         @if (isSelfProfile()) {
-          <div class="overview-santa">
-            @if (!userData.userInfo.secretSantaForId) {
+          <div class="overview-santa" id="secret-santa">
+            @if (!userData.userInfo.secretSantaForId && userData.userInfo.isSecretSanta === false) {
+              <div class="santa-cta">
+                <i class="fa fa-snowflake-o" aria-hidden="true"></i>
+                <p>You're not taking part in this year's Secret Santa draw.</p>
+              </div>
+            } @else if (!userData.userInfo.secretSantaForId) {
               <div class="santa-cta">
                 <i class="fa fa-user-secret" aria-hidden="true"></i>
                 <p>Ready to spread some joy? Draw the colleague you'll be Secret Santa for.</p>

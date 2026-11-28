@@ -21,11 +21,19 @@
   <form class="composer" (ngSubmit)="newComment.content && !isSavingComment && saveComment()">
     <label class="visually-hidden" for="comment-text">Your message</label>
     <textarea id="comment-text" name="content" class="textarea" rows="3" [maxlength]="250"
-              [(ngModel)]="newComment.content" placeholder="Write something kind…"></textarea>
+              [(ngModel)]="newComment.content" [placeholder]="'Write something kind to ' + recipientName + '…'"></textarea>
+    <p class="composer-hint" aria-live="polite">
+      <i class="fa" [class.fa-lock]="newComment.isPrivate" [class.fa-globe]="!newComment.isPrivate" aria-hidden="true"></i>
+      {{ visibilityHint }}
+    </p>
     <div class="composer-footer">
       <div class="composer-options">
-        <label class="check"><input type="checkbox" name="isAnonymous" [(ngModel)]="newComment.isAnonymous"> Anonymous</label>
-        <label class="check"><input type="checkbox" name="isPrivate" [(ngModel)]="newComment.isPrivate"> Private</label>
+        <label class="check" title="Your name won't be shown">
+          <input type="checkbox" name="isAnonymous" [(ngModel)]="newComment.isAnonymous"> Hide my name
+        </label>
+        <label class="check" [title]="'Only ' + recipientName + ' can read it'">
+          <input type="checkbox" name="isPrivate" [(ngModel)]="newComment.isPrivate"> Only {{ recipientName }} can see it
+        </label>
         <span class="char-count">{{ newComment.content.length }}/250</span>
       </div>
       <div class="composer-actions">

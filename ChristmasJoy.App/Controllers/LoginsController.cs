@@ -39,7 +39,7 @@ namespace ChristmasJoy.App.Controllers
     {
       try
       {
-        var users = _userRepository.GetAllNonAdminUsers();
+        var users = _userRepository.GetAllUsers();
         return Ok(users);
 
       }
@@ -98,7 +98,22 @@ namespace ChristmasJoy.App.Controllers
           return BadRequest(model);
         }
 
+        var existing = _userRepository.GetUser(model.Id);
+        if (existing.IsSecretSanta != model.IsSecretSanta)
+        {
+          // once the user is part of a pair, taking them in or out would break the draw
+          if (_santasRepo.IsPicked(model.Id) || existing.SecretSantaForId != null)
+          {
+            return BadRequest(Errors.AddErrorToModelState("isSecretSanta",
+              "Secret Santa can't be changed for this user: they're already part of a pair.", ModelState));
+          }
+        }
+
         await _userRepository.UpdateUserAsync(model);
+        if (model.IsSecretSanta)
+        {
+          await _santasRepo.EnsureReceiverAsync(model.Id);
+        }
         return Ok();
       }
       catch (System.Exception ex)

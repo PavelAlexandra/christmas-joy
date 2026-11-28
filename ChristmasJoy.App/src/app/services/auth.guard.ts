@@ -13,8 +13,7 @@ export class AuthGuardService implements CanActivate {
     const expectedRole = route.data.expectedRole;
 
     if (!this.authService.isLoggedIn()) {
-      this.zone.run(() => this.router.navigate(['/login']));
-      console.log('redirecting to login.');
+      this.zone.run(() => this.router.navigate(['/']));
       return false;
     }
     var currentUser = this.authService.getCurrentUser();

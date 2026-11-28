@@ -77,7 +77,7 @@ export class HeroComponent implements OnInit {
   logout() {
     this.userMenuOpen = false;
     this.auth.logout();
-    this.router.navigate(['/login']);
+    this.router.navigate(['/']);
   }
 
   @HostListener('document:click', ['$event'])

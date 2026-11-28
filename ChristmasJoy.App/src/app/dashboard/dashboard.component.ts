@@ -6,10 +6,9 @@ import { AuthService } from '../services/auth.service';
 import { UsersService } from '../services/users.service';
 import { CommentsService } from '../services/comments.service';
 import { LoggedInUser } from '../models/LoggedInUser';
-import { UserData } from '../models/UserData';
 import { UserStatus } from '../models/UserStatus';
 import { Comment } from '../models/Comment';
-import { NEUTRAL_AVATAR, statusAvatar, statusPortrait } from '../models/status-image';
+import { NEUTRAL_AVATAR, statusAvatar } from '../models/status-image';
 
 @Component({
   standalone: false,
@@ -20,8 +19,6 @@ import { NEUTRAL_AVATAR, statusAvatar, statusPortrait } from '../models/status-i
 export class DashboardComponent implements OnInit {
   currentUser: LoggedInUser;
   readonly avatar = statusAvatar;
-  readonly portrait = statusPortrait;
-  readonly isTopStatus = UserStatus.isTopStatus;
 
   // countdowns
   christmasDate: Date;
@@ -33,13 +30,10 @@ export class DashboardComponent implements OnInit {
   isLoading = false;
   errorMessage = '';
 
-  // secret santa buddy
-  santaLoading = false;
-  santaError = '';
-  hasBuddy = false;
-  buddy: UserData | null = null;
-  buddyNext: { Status: string; Percentage: number } | null = null;
-  drawingBuddy = false;
+  // header "draw your buddy" button
+  canDraw = false;
+  drawing = false;
+  drawError = '';
 
   // recent feedback
   recentFeedback: Comment[] = [];
@@ -51,6 +45,11 @@ export class DashboardComponent implements OnInit {
               private userSrv: UsersService,
               private commentsSrv: CommentsService,
               private router: Router) { }
+
+  /** Recent feedback card: everyone except admins who don't take part. */
+  get takesPart(): boolean {
+    return !!this.currentUser && (!this.currentUser.IsAdmin || this.currentUser.IsSecretSanta);
+  }
 
   get isAdmin(): boolean {
     return !!this.currentUser?.IsAdmin;
@@ -65,10 +64,40 @@ export class DashboardComponent implements OnInit {
     this.setEventDates();
     this.getUserStatuses();
 
-    if (!this.isAdmin && this.currentUser) {
-      this.loadSecretSanta();
+    if (this.takesPart) {
       this.loadRecentFeedback();
+      this.checkCanDraw();
     }
+  }
+
+  // ---------- draw your buddy (header button) ----------
+
+  /** Shows the header button only to people in the draw who haven't drawn yet. */
+  private checkCanDraw() {
+    this.userSrv.getAllUserData(this.currentUser.Id).subscribe({
+      next: data => {
+        const info = data?.userInfo;
+        this.canDraw = !!info && info.isSecretSanta !== false && !info.secretSantaForId;
+      },
+      error: () => this.canDraw = false
+    });
+  }
+
+  /** Draws a buddy, then opens My Profile with the (otherwise collapsed) secret panel open. */
+  drawBuddy() {
+    this.drawing = true;
+    this.drawError = '';
+    this.userSrv.setSecretSanta(this.currentUser.Id).subscribe({
+      next: () => {
+        this.drawing = false;
+        this.canDraw = false;
+        this.router.navigate(['/profile', this.currentUser.Id], { fragment: 'secret-santa' });
+      },
+      error: error => {
+        this.drawing = false;
+        this.drawError = typeof error === 'string' ? error.trim() : 'Something went wrong. Please try again.';
+      }
+    });
   }
 
   private setEventDates() {
@@ -79,7 +108,7 @@ export class DashboardComponent implements OnInit {
       year++;
     }
     this.christmasDate = new Date(year, 11, 25);
-    this.secretSantaDate = new Date(year, 11, 15, 19, 0, 0);
+    this.secretSantaDate = new Date(year, 11, 18, 12, 0, 0); // 18 December, 12:00 (noon), local time
   }
 
   isPassed(date: Date): boolean {
@@ -104,62 +133,6 @@ export class DashboardComponent implements OnInit {
 
   openProfile(user: UserStatus) {
     this.router.navigate(['/profile', user.id]);
-  }
-
-  // ---------- secret santa ----------
-
-  loadSecretSanta() {
-    this.santaLoading = true;
-    this.userSrv.getAllUserData(this.currentUser.Id).subscribe({
-      next: (data: UserData) => {
-        const buddyId = data?.userInfo?.secretSantaForId;
-        this.hasBuddy = !!buddyId;
-        if (buddyId) {
-          this.loadBuddy(buddyId);
-        } else {
-          this.santaLoading = false;
-        }
-      },
-      error: error => {
-        this.santaError = error;
-        this.santaLoading = false;
-      }
-    });
-  }
-
-  private loadBuddy(buddyId: number) {
-    this.santaLoading = true;
-    this.userSrv.getAllUserData(buddyId).subscribe({
-      next: (data: UserData) => {
-        this.buddy = data;
-        this.buddyNext = data?.status
-          ? UserStatus.nextStatusData(data.status.christmasStatus, data.status.points)
-          : null;
-        this.santaLoading = false;
-      },
-      error: error => {
-        this.santaError = error;
-        this.santaLoading = false;
-      }
-    });
-  }
-
-  drawBuddy() {
-    this.drawingBuddy = true;
-    this.santaError = '';
-    this.userSrv.setSecretSanta(this.currentUser.Id).subscribe({
-      next: response => {
-        this.drawingBuddy = false;
-        if (response?.receiverId) {
-          this.hasBuddy = true;
-          this.loadBuddy(response.receiverId);
-        }
-      },
-      error: error => {
-        this.santaError = error;
-        this.drawingBuddy = false;
-      }
-    });
   }
 
   // ---------- recent feedback ----------

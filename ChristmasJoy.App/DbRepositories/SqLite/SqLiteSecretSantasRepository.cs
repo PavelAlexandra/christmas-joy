@@ -42,12 +42,36 @@ namespace ChristmasJoy.App.DbRepositories.SqLite
       }
     }
 
+    public async Task EnsureReceiverAsync(int receiverId)
+    {
+      using (var db = dbContextFactory.CreateDbContext(_appConfig))
+      {
+        if (!db.SecretSantas.Any(s => s.ReceiverUserId == receiverId))
+        {
+          db.SecretSantas.Add(new SecretSanta { ReceiverUserId = receiverId, SantaUserId = null });
+          await db.SaveChangesAsync();
+        }
+      }
+    }
+
+    public bool IsPicked(int receiverId)
+    {
+      using (var db = dbContextFactory.CreateDbContext(_appConfig))
+      {
+        return db.SecretSantas.Any(s => s.ReceiverUserId == receiverId && s.SantaUserId != null);
+      }
+    }
+
+    /// <summary>People who can still be drawn: not picked yet, not yourself, and taking part (IsSecretSanta).</summary>
     public List<SecretSantaViewModel> GetAvailableReceivers(int secretSantaId)
     {
       using (var db = dbContextFactory.CreateDbContext(_appConfig))
       {
+        var participantIds = db.Users.Where(u => u.IsSecretSanta).Select(u => u.Id);
         var santas = db.SecretSantas
-          .Where(u => u.SantaUserId == null && u.ReceiverUserId != secretSantaId);
+          .Where(s => s.SantaUserId == null
+                   && s.ReceiverUserId != secretSantaId
+                   && participantIds.Contains(s.ReceiverUserId));
         return santas
           .Select(s => _mapper.Map<SecretSanta, SecretSantaViewModel>(s))
           .ToList();
@@ -73,7 +97,7 @@ namespace ChristmasJoy.App.DbRepositories.SqLite
         var receiverUser = await db.Users.FindAsync(receiverId);
         var santaUser = await db.Users.FindAsync(santaUserId);
 
-        if (receiver != null && receiverUser != null && receiverUser != null)
+        if (receiver != null && receiverUser != null && santaUser != null)
         {
           receiver.SantaUserId = santaUserId;
 

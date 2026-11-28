@@ -9,6 +9,17 @@
       <span class="countdown-pill"><i class="fa fa-star" aria-hidden="true"></i> Christmas in <count-down [date]="christmasDate"></count-down></span>
     </div>
   }
+  @if (canDraw) {
+    <div class="hero-draw">
+      <button type="button" class="btn btn-santa" (click)="drawBuddy()" [disabled]="drawing">
+        @if (drawing) { <span class="spinner spinner-sm"></span> Drawing… } @else { <i class="fa fa-gift" aria-hidden="true"></i> Make me a Santa Helper! }
+      </button>
+      <span class="hero-draw-hint">You haven't drawn your Secret Santa buddy yet.</span>
+      @if (drawError) {
+        <p class="hero-draw-error" role="alert"><i class="fa fa-exclamation-circle" aria-hidden="true"></i> {{ drawError }}</p>
+      }
+    </div>
+  }
   <a heroAction class="btn btn-gold btn-hero" routerLink="/people">
     <i class="fa fa-pencil" aria-hidden="true"></i> Leave feedback
   </a>
@@ -34,7 +45,7 @@
         @if (isLoading) {
           <div class="loading"><span class="spinner" aria-label="Loading"></span></div>
         } @else if (goodUsers.length) {
-          <ng-container *ngTemplateOutlet="peopleTable; context: { $implicit: goodUsers }"></ng-container>
+          <ng-container *ngTemplateOutlet="peopleTable; context: { $implicit: goodUsers, label: 'Good list' }"></ng-container>
         } @else {
           <p class="empty"><i class="fa fa-snowflake-o" aria-hidden="true"></i>
             No one on the good list yet. Leave some kind words to help a colleague get there!</p>
@@ -54,7 +65,7 @@
         @if (isLoading) {
           <div class="loading"><span class="spinner" aria-label="Loading"></span></div>
         } @else if (naughtyUsers.length) {
-          <ng-container *ngTemplateOutlet="peopleTable; context: { $implicit: naughtyUsers }"></ng-container>
+          <ng-container *ngTemplateOutlet="peopleTable; context: { $implicit: naughtyUsers, label: 'Naughty list' }"></ng-container>
         } @else {
           <p class="empty"><i class="fa fa-smile-o" aria-hidden="true"></i>
             Congratulations! Everyone is on the good list!</p>
@@ -62,76 +73,9 @@
       </div>
     </section>
 
-    @if (!isAdmin) {
-      <!-- Secret Santa buddy -->
-      <section class="card" aria-labelledby="santa-title">
-        <div class="card-header card-header--green">
-          <i class="fa fa-user-secret" aria-hidden="true"></i>
-          <h2 id="santa-title">Your Secret Santa Buddy</h2>
-          @if (buddy) {
-            <a class="header-link" [routerLink]="['/profile', buddy.userInfo.id]">
-              View profile <i class="fa fa-arrow-right" aria-hidden="true"></i>
-            </a>
-          }
-        </div>
-        <div class="card-body santa-body">
-          @if (santaError) {
-            <div class="alert alert-error" role="alert"><i class="fa fa-exclamation-circle" aria-hidden="true"></i> {{ santaError }}</div>
-          }
-          @if (santaLoading) {
-            <div class="loading"><span class="spinner" aria-label="Loading"></span></div>
-          } @else if (buddy) {
-            <div class="buddy">
-              <div class="buddy-portrait">
-                <img [src]="portrait(buddy.status.christmasStatus)" alt="">
-              </div>
-              <div class="buddy-info">
-                <h3 class="buddy-name">
-                  <span class="buddy-status">{{ buddy.status.christmasStatus | uppercase }}</span>
-                  {{ buddy.userInfo.userName }}
-                </h3>
-                <p class="buddy-age">Age: {{ buddy.userInfo.age }} years old</p>
-
-                <div class="buddy-row">
-                  <img class="buddy-icon" [src]="avatar(buddy.status.christmasStatus)" alt="">
-                  <div class="buddy-progress">
-                    @if (buddyNext) {
-                      <div class="buddy-progress-label">
-                        <span>Progress to <b>{{ buddyNext.Status | uppercase }}</b></span>
-                        <b>{{ buddyNext.Percentage }}%</b>
-                      </div>
-                      <div class="progress" role="progressbar" [attr.aria-valuenow]="buddyNext.Percentage"
-                           aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'Progress to ' + buddyNext.Status">
-                        <div class="progress-bar" [style.width.%]="buddyNext.Percentage"></div>
-                      </div>
-                    } @else if (isTopStatus(buddy.status.christmasStatus)) {
-                      <div class="buddy-progress-label"><span>Top status reached — a true <b>{{ buddy.status.christmasStatus | uppercase }}</b>!</span></div>
-                    }
-                  </div>
-                </div>
-
-                <a class="buddy-row buddy-wishlist" [routerLink]="['/profile', buddy.userInfo.id]" fragment="wishlist">
-                  <i class="fa fa-star" aria-hidden="true"></i>
-                  <span><b>Wishlist</b><br>
-                    {{ buddy.wishList.length }} {{ buddy.wishList.length === 1 ? 'item' : 'items' }}</span>
-                </a>
-              </div>
-            </div>
-          } @else if (!hasBuddy) {
-            <div class="empty buddy-empty">
-              <i class="fa fa-user-secret" aria-hidden="true"></i>
-              <p>You haven't drawn your Secret Santa buddy yet.</p>
-              <button type="button" class="btn btn-green" (click)="drawBuddy()" [disabled]="drawingBuddy">
-                @if (drawingBuddy) { <span class="spinner spinner-sm"></span> } @else { <i class="fa fa-gift" aria-hidden="true"></i> }
-                Make me a Santa Helper!
-              </button>
-            </div>
-          }
-        </div>
-      </section>
-
-      <!-- Recent feedback -->
-      <section class="card" aria-labelledby="feedback-title">
+    @if (takesPart) {
+      <!-- Recent feedback (the Secret Santa buddy lives on My Profile) -->
+      <section class="card span-all" aria-labelledby="feedback-title">
         <div class="card-header card-header--navy">
           <i class="fa fa-comments" aria-hidden="true"></i>
           <h2 id="feedback-title">Recent Feedback</h2>
@@ -168,7 +112,8 @@
           }
         </div>
       </section>
-    } @else {
+    }
+    @if (isAdmin) {
       <!-- Admin tools -->
       <section class="card" aria-labelledby="admin-title">
         <div class="card-header card-header--navy">
@@ -204,8 +149,9 @@
   </div>
 </div>
 
-<ng-template #peopleTable let-users>
-  <div class="table-wrap">
+<ng-template #peopleTable let-users let-label="label">
+  <!-- fixed-height, scrollable list; tabindex lets keyboard users scroll it -->
+  <div class="table-wrap list-scroll" tabindex="0" role="region" [attr.aria-label]="label + ', scrollable'">
     <table class="data-table">
       <thead>
         <tr>

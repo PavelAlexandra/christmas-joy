@@ -43,6 +43,8 @@ export class AdminComponent implements OnInit {
     editUser.age = Math.floor(Math.random()*(200-100+1)+100);
     editUser.id = 0;
     editUser.isAdmin = false;
+    editUser.isSecretSanta = true; // everyone takes part by default
+    editUser.isPicked = false;
     editUser.secretSantaForId = null;
     this.editUserId = 0;
     this.users.unshift(editUser);
@@ -59,6 +61,7 @@ export class AdminComponent implements OnInit {
       if(user.id == this.editUserId){
         user.email = this.oldUser.email;
         user.userName = this.oldUser.userName;
+        user.isSecretSanta = this.oldUser.isSecretSanta;
         this.editUserId = null;
         return;
       }
@@ -70,8 +73,17 @@ export class AdminComponent implements OnInit {
       this.oldUser = new User();
       this.oldUser.email =  this.users[index].email;
       this.oldUser.userName = this.users[index].userName;
+      this.oldUser.isSecretSanta = this.users[index].isSecretSanta;
       this.editUserId = this.users[index].id;
     }
+  }
+
+  /**
+   * The Secret Santa flag can only change while the user isn't part of a pair yet:
+   * nobody has drawn them and they haven't drawn anyone. (The server enforces this too.)
+   */
+  isFlagLocked(user: User): boolean {
+    return !!user.isPicked || !!user.secretSantaForId;
   }
 
   saveUser(user) {
