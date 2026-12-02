@@ -1,5 +1,5 @@
-using AutoMapper;
 using ChristmasJoy.App.DbRepositories.Interfaces;
+using ChristmasJoy.App.Helpers;
 using ChristmasJoy.App.Models;
 using ChristmasJoy.App.Models.Dtos;
 using ChristmasJoy.App.Models.SqLiteModels;
@@ -11,24 +11,21 @@ namespace ChristmasJoy.App.DbRepositories.SqLite
 {
   public class SqLiteUserRepository : IUserRepository
   {
-    private readonly IMapper _mapper;
     private readonly IAppConfiguration _appConfig;
     private readonly ChristmasDbContextFactory dbContextFactory;
 
     public SqLiteUserRepository(
-      IMapper mapper,
       IAppConfiguration appConfig,
       ChristmasDbContextFactory contextFactory
       )
     {
-      _mapper = mapper;
       _appConfig = appConfig;
       dbContextFactory = contextFactory;
     }
 
     public async Task AddUserAsync(UserViewModel item)
     {
-      var dbUser = _mapper.Map<UserViewModel, User>(item);
+      var dbUser = item.ToEntity();
       using (var db = dbContextFactory.CreateDbContext(_appConfig))
       {
         db.Users.Add(dbUser);
@@ -58,7 +55,7 @@ namespace ChristmasJoy.App.DbRepositories.SqLite
       {
         return db.Users
           .Where(u => !u.IsAdmin || u.IsSecretSanta)
-          .Select(user => _mapper.Map<User, UserViewModel>(user))
+          .Select(user => user.ToViewModel())
           .ToList();
       }
     }
@@ -72,7 +69,7 @@ namespace ChristmasJoy.App.DbRepositories.SqLite
           .Select(s => s.ReceiverUserId)
           .ToList());
 
-        var users = db.Users.ToList().Select(user => _mapper.Map<User, UserViewModel>(user)).ToList();
+        var users = db.Users.ToList().Select(user => user.ToViewModel()).ToList();
         foreach (var user in users)
         {
           user.IsPicked = pickedIds.Contains(user.Id);
@@ -92,7 +89,7 @@ namespace ChristmasJoy.App.DbRepositories.SqLite
       using (var db = dbContextFactory.CreateDbContext(_appConfig))
       {
         var user = db.Users.Where(u => u.Email != null && u.Email.Trim().ToLower() == normalized).FirstOrDefault();
-        return user == null ? null : _mapper.Map<User, UserViewModel>(user);
+        return user == null ? null : user.ToViewModel();
       }
     }
 
@@ -106,7 +103,7 @@ namespace ChristmasJoy.App.DbRepositories.SqLite
           return null;
         }
 
-        return _mapper.Map<User, UserViewModel>(user);
+        return user.ToViewModel();
       }
     }
 
@@ -120,7 +117,7 @@ namespace ChristmasJoy.App.DbRepositories.SqLite
           throw new KeyNotFoundException($"User with id '{id}' was not found.");
         }
 
-        return _mapper.Map<User, UserViewModel>(user);
+        return user.ToViewModel();
       }
     }
 

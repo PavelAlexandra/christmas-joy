@@ -1,5 +1,5 @@
-using AutoMapper;
 using ChristmasJoy.App.DbRepositories.Interfaces;
+using ChristmasJoy.App.Helpers;
 using ChristmasJoy.App.Models;
 using ChristmasJoy.App.Models.Dtos;
 using ChristmasJoy.App.Models.SqLiteModels;
@@ -11,24 +11,21 @@ namespace ChristmasJoy.App.DbRepositories.SqLite
 {
   public class SqLiteWishListRepository : IWishListRepository
   {
-    private readonly IMapper _mapper;
     private readonly IAppConfiguration _appConfig;
     private readonly ChristmasDbContextFactory dbContextFactory;
 
     public SqLiteWishListRepository(
-      IMapper mapper,
       IAppConfiguration appConfig,
       ChristmasDbContextFactory contextFactory
       )
     {
-      _mapper = mapper;
       _appConfig = appConfig;
       dbContextFactory = contextFactory;
     }
 
     public async Task<int> AddWishItemAsync(WishListItemViewModel item)
     {
-      var dbWishList = _mapper.Map<WishListItem>(item);
+      var dbWishList = item.ToEntity();
       using(var db = dbContextFactory.CreateDbContext(_appConfig))
       {
         db.WishListItems.Add(dbWishList);
@@ -58,7 +55,7 @@ namespace ChristmasJoy.App.DbRepositories.SqLite
       using (var db = dbContextFactory.CreateDbContext(_appConfig))
       {
         var items = db.WishListItems.Where(w => w.UserId == userId)
-          .Select(i => _mapper.Map<WishListItemViewModel>(i))
+          .Select(i => i.ToViewModel())
           .ToList();
 
         return items;

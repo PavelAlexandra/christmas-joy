@@ -1,5 +1,5 @@
-using AutoMapper;
 using ChristmasJoy.App.DbRepositories.Interfaces;
+using ChristmasJoy.App.Helpers;
 using ChristmasJoy.App.Models;
 using ChristmasJoy.App.Models.Dtos;
 using ChristmasJoy.App.Models.SqLiteModels;
@@ -12,17 +12,14 @@ namespace ChristmasJoy.App.DbRepositories.SqLite
 {
   public class SqLiteSecretSantasRepository : ISecretSantasRepository
   {
-    private readonly IMapper _mapper;
     private readonly IAppConfiguration _appConfig;
     private readonly ChristmasDbContextFactory dbContextFactory;
 
     public SqLiteSecretSantasRepository(
-       IMapper mapper,
        IAppConfiguration appConfig,
        ChristmasDbContextFactory contextFactory
        )
     {
-      _mapper = mapper;
       _appConfig = appConfig;
       dbContextFactory = contextFactory;
     }
@@ -73,7 +70,7 @@ namespace ChristmasJoy.App.DbRepositories.SqLite
                    && s.ReceiverUserId != secretSantaId
                    && participantIds.Contains(s.ReceiverUserId));
         return santas
-          .Select(s => _mapper.Map<SecretSanta, SecretSantaViewModel>(s))
+          .Select(s => s.ToViewModel())
           .ToList();
       }
     }

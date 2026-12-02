@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using ChristmasJoy.App.DbRepositories.Interfaces;
+using ChristmasJoy.App.Helpers;
 using ChristmasJoy.App.Models;
 using ChristmasJoy.App.Models.Dtos;
-using AutoMapper;
 using ChristmasJoy.App.Models.SqLiteModels;
 using System.Linq;
 using System;
@@ -13,17 +13,14 @@ namespace ChristmasJoy.App.DbRepositories.SqLite
 {
   public class SqlLiteCommentsRepository : ICommentsRepository
   {
-    private readonly IMapper _mapper;
     private readonly IAppConfiguration _appConfig;
     private readonly ChristmasDbContextFactory dbContextFactory;
 
     public SqlLiteCommentsRepository(
-     IMapper mapper,
      IAppConfiguration appConfig,
      ChristmasDbContextFactory contextFactory
      )
     {
-      _mapper = mapper;
       _appConfig = appConfig;
       dbContextFactory = contextFactory;
     }
@@ -32,7 +29,7 @@ namespace ChristmasJoy.App.DbRepositories.SqLite
     {
       using(var db = dbContextFactory.CreateDbContext(_appConfig))
       {
-        var dbItem = _mapper.Map<Comment>(item);
+        var dbItem = item.ToEntity();
         db.Comments.Add(dbItem);
         await db.SaveChangesAsync();
         // EF fills in the generated key on save; SaveChangesAsync itself returns the row count
@@ -52,7 +49,7 @@ namespace ChristmasJoy.App.DbRepositories.SqLite
         var data = new List<CommentViewModel>();
         foreach (var cmd in comments)
         {
-          var command = _mapper.Map<Comment, CommentViewModel>(cmd);
+          var command = cmd.ToViewModel();
           command.Likes = cmd.Likes.Select(l => l.FromUserId).ToList();
           data.Add(command);
         }
@@ -73,7 +70,7 @@ namespace ChristmasJoy.App.DbRepositories.SqLite
         var data = new List<CommentViewModel>();
         foreach(var cmd in comments)
         {
-          var command = _mapper.Map<Comment, CommentViewModel>(cmd);
+          var command = cmd.ToViewModel();
           command.Likes = cmd.Likes.Select(l => l.FromUserId).ToList();
           data.Add(command);
         }
